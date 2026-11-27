@@ -777,6 +777,100 @@ function sendOrderEmail(details, lines, total){
   }
 }
 
+/* ============================================================
+   Send Order (no payment): emails the order to the shop, with the
+   customer on cc, through FormSubmit. FIRST TIME ONLY: the first
+   order sends an "Activate FormSubmit" email to SEND_ORDER_EMAIL.
+   Open it and click Activate, or Send Order will show an error.
+   Order number format: YYYYMMDDHHMM (local time).
+   ============================================================ */
+const SEND_ORDER_EMAIL = "LittleBotCreates@gmail.com";
+const SEND_ORDER_ENDPOINT = "https://formsubmit.co/ajax/" + SEND_ORDER_EMAIL;
+const orderModal = document.getElementById("orderModal");
+const orderDoneModal = document.getElementById("orderDoneModal");
+
+function makeOrderNumber(){
+  const d = new Date(), z = n => String(n).padStart(2, "0");
+  return "" + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + z(d.getHours()) + z(d.getMinutes());
+}
+function showModal(m){ m.classList.add("open"); m.setAttribute("aria-hidden", "false"); }
+function hideModal(m){ m.classList.remove("open"); m.setAttribute("aria-hidden", "true"); }
+
+function openOrderForm(){
+  if (cart.length === 0) return;
+  document.getElementById("orderError").hidden = true;
+  closeCheckout();
+  showModal(orderModal);
+  document.getElementById("ordName").focus();
+}
+
+async function submitOrder(e){
+  e.preventDefault();
+  const err = document.getElementById("orderError");
+  const btn = document.getElementById("orderSubmit");
+  const name = document.getElementById("ordName").value.trim();
+  const email = document.getElementById("ordEmail").value.trim();
+  const address = document.getElementById("ordAddress").value.trim();
+  const phone = document.getElementById("ordPhone").value.trim();
+  err.hidden = true;
+  if (!name){ err.textContent = "Please enter your name."; err.hidden = false; return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ err.textContent = "Please enter a valid email address."; err.hidden = false; return; }
+  if (cart.length === 0){ err.textContent = "Your cart is empty."; err.hidden = false; return; }
+
+  const orderNo = makeOrderNumber(), total = cartTotal();
+  const payload = {
+    _subject: `Order ${orderNo} — Little Bot Creations`,
+    _template: "table",
+    _captcha: "false",
+    _cc: email,
+    "Order number": orderNo,
+    "Order total": money(total) + " (not paid yet: Send Order)",
+    "Name": name,
+    "Email": email,
+    "Address": address || "Not provided",
+    "Phone": phone || "Not provided",
+    "Order time": new Date().toLocaleString(),
+    email: email,          // FormSubmit uses this as Reply-To
+    name: name,
+  };
+  cart.forEach((line, i) => {
+    const p = byId(line.productId), note = (line.note || "").trim();
+    payload[`Item ${i + 1}`] =
+      `${p ? p.name : line.productId} × ${line.qty} — ${lineOptions(line)} — ${money(linePrice(line))}` +
+      (note ? ` — Note: "${note}"` : "");
+  });
+
+  btn.disabled = true; btn.textContent = "Sending…";
+  try{
+    const res = await fetch(SEND_ORDER_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !(data.success === true || data.success === "true")) throw new Error(data.message || ("HTTP " + res.status));
+    // Success: only now clear the cart and thank the customer.
+    cart = []; saveCart(); renderCart();
+    document.getElementById("orderForm").reset();
+    document.getElementById("orderDoneNo").textContent = "#" + orderNo;
+    document.getElementById("orderDoneEmail").textContent = email;
+    hideModal(orderModal);
+    showModal(orderDoneModal);
+  }catch(ex){
+    console.error("Send Order failed:", ex);
+    err.textContent = "Sorry, your order could not be sent. Your cart is saved. Please try again, or email " + SEND_ORDER_EMAIL + ".";
+    err.hidden = false;
+  }finally{
+    btn.disabled = false; btn.textContent = "Send Order";
+  }
+}
+
+document.getElementById("sendOrderBtn").addEventListener("click", openOrderForm);
+document.getElementById("orderForm").addEventListener("submit", submitOrder);
+document.getElementById("closeOrderModal").addEventListener("click", () => hideModal(orderModal));
+document.getElementById("closeOrderDone").addEventListener("click", () => hideModal(orderDoneModal));
+document.getElementById("closeOrderDoneX").addEventListener("click", () => hideModal(orderDoneModal));
+
 function renderPaypalButtons(){
   const container = document.getElementById("paypal-button-container");
   if (typeof paypal === "undefined"){
@@ -842,7 +936,7 @@ document.getElementById("closeSuccessModal").addEventListener("click", () => {
 });
 
 function closeAllModals(){
-  [productModal, checkoutModal, successModal].forEach(m => {
+  [productModal, checkoutModal, successModal, orderModal, orderDoneModal].forEach(m => {
     m.classList.remove("open");
     m.setAttribute("aria-hidden", "true");
   });
