@@ -307,6 +307,41 @@
     <div class="checkout-total"><span>Total</span><span id="checkoutTotal">$0.00</span></div>
     <div id="paypal-button-container"></div>
     <p class="checkout-note">Payment is handled securely through PayPal.</p>
+    <div class="or-divider"><span>or</span></div>
+    <button id="sendOrderBtn" class="btn btn-outline btn-block">Send Order (no payment now)</button>
+    <p class="checkout-note">Send Order emails me your order and I'll follow up with you.</p>
+  </div>
+</div>
+
+<!-- ===== Send Order modal ===== -->
+<div class="modal" id="orderModal" aria-hidden="true">
+  <div class="modal-card checkout-card" role="dialog" aria-modal="true" aria-labelledby="orderTitle">
+    <button class="modal-close" id="closeOrderModal" aria-label="Close">✕</button>
+    <h3 id="orderTitle">Send your order</h3>
+    <p>Tell me who to send it to. A copy of your order goes to your email.</p>
+    <form id="orderForm" novalidate>
+      <label class="field" for="ordName">Name <span class="req">required</span></label>
+      <input class="name-input" id="ordName" name="name" type="text" autocomplete="name" required>
+      <label class="field" for="ordEmail">Email <span class="req">required</span></label>
+      <input class="name-input" id="ordEmail" name="email" type="email" autocomplete="email" required>
+      <label class="field" for="ordAddress">Address <span class="optional">optional</span></label>
+      <textarea class="note-input" id="ordAddress" name="address" rows="2" autocomplete="street-address"></textarea>
+      <label class="field" for="ordPhone">Phone <span class="optional">optional</span></label>
+      <input class="name-input" id="ordPhone" name="phone" type="tel" autocomplete="tel">
+      <p class="form-error" id="orderError" role="alert" hidden></p>
+      <button type="submit" class="btn btn-primary btn-block" id="orderSubmit">Send Order</button>
+    </form>
+  </div>
+</div>
+
+<!-- ===== Order sent (thank you) modal ===== -->
+<div class="modal" id="orderDoneModal" aria-hidden="true">
+  <div class="modal-card checkout-card" role="dialog" aria-modal="true" aria-labelledby="orderDoneTitle">
+    <button class="modal-close" id="closeOrderDoneX" aria-label="Close">✕</button>
+    <h3 id="orderDoneTitle">Thank you! 🎉</h3>
+    <p>Your order <strong id="orderDoneNo"></strong> has been sent. A copy is on its way to <strong id="orderDoneEmail"></strong>.</p>
+    <p>If you want to make changes, email <a href="mailto:LittleBotCreates@gmail.com">LittleBotCreates@gmail.com</a> and include your order number.</p>
+    <button class="btn btn-primary btn-block" id="closeOrderDone">Close</button>
   </div>
 </div>
 
