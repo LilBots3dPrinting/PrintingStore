@@ -495,3 +495,13 @@ button{ font-family: inherit; }
   .steps{ grid-template-columns: 1fr 1fr; }
   .hero{ padding: 40px 16px 30px; }
 }
+
+/* ============================================================
+   Send Order
+   ============================================================ */
+.or-divider{ display:flex; align-items:center; gap:12px; margin:16px 0 12px; color: var(--ink-soft); font-size:.85rem; }
+.or-divider::before,.or-divider::after{ content:""; flex:1; height:1px; background: var(--line); }
+.field{ display:block; font-weight:600; font-size:.88rem; margin:14px 0 6px; }
+.req{ font-weight:600; font-size:.74rem; color:#fff; background: var(--coral); padding:2px 7px; border-radius: var(--radius-full); }
+.form-error{ color: var(--coral-dark); font-weight:600; font-size:.88rem; margin:12px 0 0; }
+#orderSubmit{ margin-top:18px; }
