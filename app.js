@@ -195,13 +195,23 @@ function esc(s){
    A cart line: { productId, color, qty, note, personalName, clickers }
    ============================================================ */
 const CART_KEY = "lbc_cart_v2";
+const MAX_PER_ITEM = 10;
+const MAX_CART_ITEMS = 20;
 let cart = loadCart();
 
 function loadCart(){
   try{
     const raw = localStorage.getItem(CART_KEY);
     const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
+    if (!Array.isArray(parsed)) return [];
+    // enforce the limits on carts saved before they existed
+    const per = {}; let total = 0; const out = [];
+    for (const l of parsed){
+      const room = Math.min(MAX_PER_ITEM - (per[l.productId] || 0), MAX_CART_ITEMS - total);
+      const qty = Math.min(l.qty, room);
+      if (qty > 0){ out.push({ ...l, qty }); per[l.productId] = (per[l.productId] || 0) + qty; total += qty; }
+    }
+    return out;
   }catch(e){ return []; }
 }
 function saveCart(){
@@ -217,14 +227,41 @@ function sameLine(a, b){
     && (a.note || "").trim() === (b.note || "").trim();
 }
 
+/* ============================================================
+   Limits: at most 10 of any one print, and 20 items in the cart.
+   ============================================================ */
+function qtyInCart(productId){ return cart.filter(l => l.productId === productId).reduce((s, l) => s + l.qty, 0); }
+function roomFor(productId){ return Math.max(0, Math.min(MAX_PER_ITEM - qtyInCart(productId), MAX_CART_ITEMS - cartCount())); }
+function limitMessage(productId){
+  if (cartCount() >= MAX_CART_ITEMS) return "Your cart is full: the limit is " + MAX_CART_ITEMS + " items.";
+  return "Limit reached: you can order up to " + MAX_PER_ITEM + " of each print.";
+}
+function toast(msg){
+  let t = document.getElementById("lbcToast");
+  if (!t){
+    t = document.createElement("div"); t.id = "lbcToast"; t.setAttribute("role", "status");
+    t.style.cssText = "position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1B1F3B;color:#fff;padding:12px 20px;border-radius:999px;font:600 .92rem 'Work Sans',system-ui,sans-serif;box-shadow:0 10px 24px rgba(27,31,59,.3);z-index:300;max-width:90vw;text-align:center;transition:opacity .2s";
+    document.body.appendChild(t);
+  }
+  t.textContent = msg; t.style.opacity = "1";
+  clearTimeout(toast._t); toast._t = setTimeout(() => { t.style.opacity = "0"; }, 3200);
+}
+
+// Returns how many were actually added (0 if a limit blocked it).
 function addToCart(line){
+  const room = roomFor(line.productId);
+  const qty = Math.min(line.qty, room);
+  if (qty <= 0){ toast(limitMessage(line.productId)); return 0; }
+  line = { ...line, qty };
   const existing = cart.find(l => sameLine(l, line));
   if (existing){ existing.qty += line.qty; }
   else { cart.push(line); }
   saveCart();
   renderCart();
+  return qty;
 }
 function updateLineQty(index, delta){
+  if (delta > 0 && roomFor(cart[index].productId) < delta){ toast(limitMessage(cart[index].productId)); return; }
   cart[index].qty += delta;
   if (cart[index].qty <= 0) cart.splice(index, 1);
   saveCart();
@@ -519,6 +556,7 @@ function updateModalPrice(){
 function validate(){
   const p = activeProduct;
   if (!p) return { ok: false, message: "Add to cart" };
+  if (roomFor(p.id) < 1) return { ok: false, message: cartCount() >= MAX_CART_ITEMS ? "Cart is full (20 max)" : "Limit reached (10 max)" };
   if (p.personalize && activeName.trim().length === 0)
     return { ok: false, message: "Type a name first" };
   if (p.nameClicker && activeName.trim().length !== activeClickers)
@@ -577,6 +615,7 @@ document.getElementById("itemNote").addEventListener("input", (e) => {
 
 document.getElementById("closeProductModal").addEventListener("click", closeProductModal);
 document.getElementById("qtyPlus").addEventListener("click", () => {
+  if (activeProduct && activeQty >= roomFor(activeProduct.id)){ toast(limitMessage(activeProduct.id)); return; }
   activeQty += 1;
   document.getElementById("qtyValue").textContent = activeQty;
 });
@@ -587,7 +626,7 @@ document.getElementById("qtyMinus").addEventListener("click", () => {
 
 document.getElementById("addToCartBtn").addEventListener("click", () => {
   if (!activeProduct || !validate().ok) return;
-  addToCart({
+  const added = addToCart({
     productId: activeProduct.id,
     color: activeColor,
     qty: activeQty,
@@ -595,6 +634,8 @@ document.getElementById("addToCartBtn").addEventListener("click", () => {
     personalName: activeProduct.personalize ? activeName.trim() : "",
     clickers: activeProduct.nameClicker ? activeClickers : 0,
   });
+  if (!added) return;
+  if (added < activeQty) toast("Only " + added + " added: " + limitMessage(activeProduct.id));
   closeProductModal();
   openCart();
 });
