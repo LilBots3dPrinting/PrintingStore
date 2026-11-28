@@ -989,7 +989,7 @@ document.addEventListener("click", (e) => {
    About photo fallback (shows a placeholder if the image is missing)
    ============================================================ */
 const creatorPhoto = document.getElementById("creatorPhoto");
-creatorPhoto.addEventListener("error", () => {
+if (creatorPhoto) creatorPhoto.addEventListener("error", () => {
   creatorPhoto.closest(".about-photo").classList.add("photo-missing");
 });
 
