@@ -33,7 +33,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
 
@@ -305,11 +305,10 @@
     <h3 id="checkoutTitle">Checkout</h3>
     <div class="checkout-summary" id="checkoutSummary"></div>
     <div class="checkout-total"><span>Total</span><span id="checkoutTotal">$0.00</span></div>
-    <div id="paypal-button-container"></div>
-    <p class="checkout-note">Payment is handled securely through PayPal.</p>
-    <div class="or-divider"><span>or</span></div>
-    <button id="sendOrderBtn" class="btn btn-outline btn-block">Send Order (no payment now)</button>
-    <p class="checkout-note">Send Order emails me your order and I'll follow up with you.</p>
+    <!-- PayPal is turned off for now: the button container and the SDK script below are commented out. To bring it back, restore both. -->
+    <!-- <div id="paypal-button-container"></div> -->
+    <button id="sendOrderBtn" class="btn btn-primary btn-block">Send Order</button>
+    <p class="checkout-note">Send Order emails me your order and I'll follow up with you about payment.</p>
   </div>
 </div>
 
@@ -355,7 +354,7 @@
 </div>
 
 <!-- PayPal SDK: replace client-id=test with your own live/sandbox Client ID from developer.paypal.com -->
-<script src="https://www.paypal.com/sdk/js?client-id=AX_K2SxPqMtdPkCUqqKrFW0aiKCTaGlM_iJQV1O76ANeTv2gujgDNhIG0_OUcbFfarC-jjHGnmL1EAuR&currency=USD&intent=capture&disable-funding=card,credit,paylater,venmo"></script>
-<script src="app.js"></script>
+<!-- <script src="https://www.paypal.com/sdk/js?client-id=AX_K2SxPqMtdPkCUqqKrFW0aiKCTaGlM_iJQV1O76ANeTv2gujgDNhIG0_OUcbFfarC-jjHGnmL1EAuR&currency=USD&intent=capture&disable-funding=card,credit,paylater,venmo"></script> -->
+<script src="app.js?v=4"></script>
 </body>
 </html>
