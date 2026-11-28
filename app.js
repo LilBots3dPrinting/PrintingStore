@@ -784,6 +784,8 @@ function sendOrderEmail(details, lines, total){
    Open it and click Activate, or Send Order will show an error.
    Order number format: YYYYMMDDHHMM (local time).
    ============================================================ */
+const APP_VERSION = "order-v3";
+console.log("Little Bot app", APP_VERSION);
 const SEND_ORDER_EMAIL = "LittleBotCreates@gmail.com";
 const SEND_ORDER_ENDPOINT = "https://formsubmit.co/ajax/" + SEND_ORDER_EMAIL;
 const orderModal = document.getElementById("orderModal");
@@ -858,7 +860,17 @@ async function submitOrder(e){
     showModal(orderDoneModal);
   }catch(ex){
     console.error("Send Order failed:", ex);
-    err.textContent = "Sorry, your order could not be sent. Your cart is saved. Please try again, or email " + SEND_ORDER_EMAIL + ".";
+    const why = String(ex && ex.message || ex);
+    const hint = location.protocol === "file:" ? " (This page is opened from a file. FormSubmit only works when the site is served from a real web address.)" : (/activ/i.test(why) ? " (The FormSubmit activation email for " + SEND_ORDER_EMAIL + " has not been confirmed yet.)" : "");
+    err.textContent = "[" + APP_VERSION + "] Order not sent: " + why + hint + " Your cart is saved. You can try again or email " + SEND_ORDER_EMAIL + ".";
+    const body = Object.entries(payload).filter(([k]) => !/^_|^email$|^name$/.test(k)).map(([k, v]) => k + ": " + v).join("\n");
+    const msgText = err.textContent;
+    err.innerHTML = "";
+    err.appendChild(document.createTextNode(msgText + " "));
+    const lnk = document.createElement("a");
+    lnk.href = "mailto:" + SEND_ORDER_EMAIL + "?cc=" + encodeURIComponent(email) + "&subject=" + encodeURIComponent("Order " + orderNo + " — Little Bot Creations") + "&body=" + encodeURIComponent(body);
+    lnk.textContent = "Or send this order from your own email app";
+    err.appendChild(lnk);
     err.hidden = false;
   }finally{
     btn.disabled = false; btn.textContent = "Send Order";
@@ -873,6 +885,7 @@ document.getElementById("closeOrderDoneX").addEventListener("click", () => hideM
 
 function renderPaypalButtons(){
   const container = document.getElementById("paypal-button-container");
+  if (!container) return;   // PayPal is switched off in index.html
   if (typeof paypal === "undefined"){
     container.innerHTML = '<p style="font-size:.85rem;color:#4A4F72">Payment button unavailable right now — the order form link below still works.</p>';
     return;
@@ -983,6 +996,10 @@ creatorPhoto.addEventListener("error", () => {
 /* ============================================================
    Init
    ============================================================ */
+// PayPal is switched off: remove its button and divider even if an older index.html is still live.
+document.querySelectorAll("#paypal-button-container, .or-divider").forEach(el => el.remove());
+document.querySelectorAll(".checkout-note").forEach(el => { if (/paypal/i.test(el.textContent)) el.remove(); });
+{ const sb = document.getElementById("sendOrderBtn"); if (sb){ sb.classList.remove("btn-outline"); sb.classList.add("btn-primary"); sb.textContent = "Send Order"; } }
 document.getElementById("year").textContent = new Date().getFullYear();
 renderCategoryPills();
 renderGrid();
