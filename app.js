@@ -281,7 +281,7 @@ function productCardHTML(p){
   <article class="product-card" data-id="${p.id}">
     <span class="card-tape"></span>
     <div class="card-media">
-      <img src="${imgSrc(mainImage(p))}" alt="${esc(p.name)}" loading="lazy">
+      <img src="${imgSrc(mainImage(p))}" alt="${esc(p.name)}" width="400" height="400" loading="lazy" decoding="async">
       ${shots > 1 ? `<span class="photo-count">📷 ${shots}</span>` : ""}
       ${badges.length ? `<div class="card-badges">${badges.join("")}</div>` : ""}
     </div>
@@ -405,7 +405,7 @@ function renderGallery(){
   thumbs.hidden = false;
   thumbs.innerHTML = shots.map((file, i) => `
     <button class="thumb${i === activeImageIndex ? " selected" : ""}" data-thumb="${i}" aria-label="Photo ${i + 1} of ${shots.length}">
-      <img src="${imgSrc(file)}" alt="" loading="lazy">
+      <img src="${imgSrc(file)}" alt="" width="58" height="58" loading="lazy" decoding="async">
     </button>`).join("");
 }
 
@@ -643,7 +643,7 @@ function renderCart(){
     const hasNote = Boolean((line.note || "").trim());
     return `
     <div class="cart-item${hasNote ? " note-open" : ""}">
-      <img src="${imgSrc(mainImage(p))}" alt="${esc(p.name)}">
+      <img src="${imgSrc(mainImage(p))}" alt="${esc(p.name)}" width="64" height="64" decoding="async">
       <div>
         <p class="cart-item-name">${esc(p.name)}</p>
         <p class="cart-item-meta">${esc(lineOptions(line))}</p>
@@ -788,7 +788,7 @@ const APP_VERSION = "order-v3";
 console.log("Little Bot app", APP_VERSION);
 const SEND_ORDER_EMAIL = "LittleBotCreates@gmail.com";
 // Paste your Google Apps Script web app URL here (see google-apps-script.gs). While it is empty, FormSubmit is used instead.
-const ORDER_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzfHO_NkYd94FenK1xOxBQBFXcljkflofaiMxdjxpEUiNd-bcjSSBXeWLLLs2tNpsQ9/exec";
+const ORDER_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzobbZH1Jp4KSVuLIaCcW11kyetcicsyH4BVPk2qt26ilBiv4elE8neoYjSH8b88nuv8g/exec";
 const SEND_ORDER_ENDPOINT = "https://formsubmit.co/ajax/" + SEND_ORDER_EMAIL;
 const orderModal = document.getElementById("orderModal");
 const orderDoneModal = document.getElementById("orderDoneModal");
@@ -848,9 +848,9 @@ async function submitOrder(e){
   try{
     if (ORDER_SCRIPT_URL){
       // Google Apps Script: emails the order from the shop's own Gmail (customer + shop).
-      const order = { orderNo, name, email, address, phone, total: money(total), time: new Date().toLocaleString(),
-        items: cart.map(line => { const p = byId(line.productId), note = (line.note || "").trim();
-          return `${p ? p.name : line.productId} × ${line.qty} — ${lineOptions(line)} — ${money(linePrice(line))}` + (note ? ` — Note: "${note}"` : ""); }) };
+      const order = { orderNo, name, email, address, phone, total: money(total), source: location.hostname || "website",
+        items: cart.map(line => { const p = byId(line.productId); return { name: p ? p.name : line.productId, qty: line.qty,
+          options: lineOptions(line), price: money(linePrice(line)), note: (line.note || "").trim() }; }) };
       const res = await fetch(ORDER_SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(order) });
       const data = await res.json().catch(() => ({}));
       if (!data.ok) throw new Error(data.error || "The order service did not confirm the email was sent");
