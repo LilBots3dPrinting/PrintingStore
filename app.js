@@ -825,11 +825,15 @@ function sendOrderEmail(details, lines, total){
    Open it and click Activate, or Send Order will show an error.
    Order number format: YYYYMMDDHHMM (local time).
    ============================================================ */
-const APP_VERSION = "order-v3";
+const APP_VERSION = "order-v4";
 console.log("Little Bot app", APP_VERSION);
 const SEND_ORDER_EMAIL = "LittleBotCreates@gmail.com";
 // Paste your Google Apps Script web app URL here (see google-apps-script.gs). While it is empty, FormSubmit is used instead.
-const ORDER_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzsmdvp-1NJN-HIPxWUp7HikaapOZU6Tf_ja-PkaEvAGc_WVAa140t3laxFDq_wzIh91w/exec";
+const ORDER_SCRIPT_URLS = [
+  "https://script.google.com/macros/s/AKfycbxhWNw_M6bzWpjJRlvzrGNxhQQ21ceCHWA2MbQ8_IJqS_YgVxZew_c1EmJBEfq_HkvIAQ/exec",   // 1st: tried first
+  "https://script.google.com/macros/s/AKfycbxY34Zirl9EChq4XLrEN8wINwNveWOt6Y9WonKMLsgT1hJqVAqX8gTSzJKiTF2XHsvz/exec"    // 2nd: used only if the 1st fails
+];
+const ORDER_SCRIPT_URL = ORDER_SCRIPT_URLS[0];
 const SEND_ORDER_ENDPOINT = "https://formsubmit.co/ajax/" + SEND_ORDER_EMAIL;
 const orderModal = document.getElementById("orderModal");
 const orderDoneModal = document.getElementById("orderDoneModal");
@@ -887,14 +891,21 @@ async function submitOrder(e){
 
   btn.disabled = true; btn.textContent = "Sending…";
   try{
-    if (ORDER_SCRIPT_URL){
+    if (ORDER_SCRIPT_URLS.length){
       // Google Apps Script: emails the order from the shop's own Gmail (customer + shop).
       const order = { orderNo, name, email, address, phone, total: money(total), source: location.hostname || "website",
         items: cart.map(line => { const p = byId(line.productId); return { name: p ? p.name : line.productId, qty: line.qty,
           options: lineOptions(line), price: money(linePrice(line)), note: (line.note || "").trim() }; }) };
-      const res = await fetch(ORDER_SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(order) });
-      const data = await res.json().catch(() => ({}));
-      if (!data.ok) throw new Error(data.error || "The order service did not confirm the email was sent");
+      let lastErr = null, sentOk = false;
+      for (const url of ORDER_SCRIPT_URLS){
+        try{
+          const res = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(order) });
+          const data = await res.json().catch(() => ({}));
+          if (!data.ok) throw new Error(data.error || "The order service did not confirm the email was sent");
+          sentOk = true; break;               // stop at the first one that confirms
+        }catch(e2){ lastErr = e2; console.warn("Order script failed, trying next:", url, e2); }
+      }
+      if (!sentOk) throw lastErr || new Error("No order service available");
     } else {
       const res = await fetch(SEND_ORDER_ENDPOINT, {
         method: "POST",
