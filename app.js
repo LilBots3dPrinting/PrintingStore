@@ -787,6 +787,8 @@ function sendOrderEmail(details, lines, total){
 const APP_VERSION = "order-v3";
 console.log("Little Bot app", APP_VERSION);
 const SEND_ORDER_EMAIL = "LittleBotCreates@gmail.com";
+// Paste your Google Apps Script web app URL here (see google-apps-script.gs). While it is empty, FormSubmit is used instead.
+const ORDER_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzfHO_NkYd94FenK1xOxBQBFXcljkflofaiMxdjxpEUiNd-bcjSSBXeWLLLs2tNpsQ9/exec";
 const SEND_ORDER_ENDPOINT = "https://formsubmit.co/ajax/" + SEND_ORDER_EMAIL;
 const orderModal = document.getElementById("orderModal");
 const orderDoneModal = document.getElementById("orderDoneModal");
@@ -844,13 +846,23 @@ async function submitOrder(e){
 
   btn.disabled = true; btn.textContent = "Sending…";
   try{
-    const res = await fetch(SEND_ORDER_ENDPOINT, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || !(data.success === true || data.success === "true")) throw new Error(data.message || ("HTTP " + res.status));
+    if (ORDER_SCRIPT_URL){
+      // Google Apps Script: emails the order from the shop's own Gmail (customer + shop).
+      const order = { orderNo, name, email, address, phone, total: money(total), time: new Date().toLocaleString(),
+        items: cart.map(line => { const p = byId(line.productId), note = (line.note || "").trim();
+          return `${p ? p.name : line.productId} × ${line.qty} — ${lineOptions(line)} — ${money(linePrice(line))}` + (note ? ` — Note: "${note}"` : ""); }) };
+      const res = await fetch(ORDER_SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(order) });
+      const data = await res.json().catch(() => ({}));
+      if (!data.ok) throw new Error(data.error || "The order service did not confirm the email was sent");
+    } else {
+      const res = await fetch(SEND_ORDER_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !(data.success === true || data.success === "true")) throw new Error(data.message || ("HTTP " + res.status));
+    }
     // Success: only now clear the cart and thank the customer.
     cart = []; saveCart(); renderCart();
     document.getElementById("orderForm").reset();
