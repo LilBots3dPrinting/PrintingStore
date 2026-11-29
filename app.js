@@ -98,21 +98,21 @@ function swatchStyle(c){
 }
 
 /* ============================================================
-   Name clicker pricing: $2 for 1 clicker, +$1 for each extra,
+   Name clicker pricing: $5 for 2 clickers, +$1 for each extra,
    up to 8. The name has one letter per clicker, so a 5-letter
-   name is 5 clickers and costs $6.
+   name is 5 clickers and costs $8.
    ============================================================ */
-const CLICKER_BASE = 2.00;   // price for a 1-clicker name clicker
+const CLICKER_BASE = 5.00;   // price for the minimum (2-clicker) name clicker
 const CLICKER_STEP = 1.00;   // added for each extra clicker
-const CLICKER_MIN = 1;
+const CLICKER_MIN = 2;
 const CLICKER_MAX = 8;
-function clickerPrice(n){ return CLICKER_BASE + (n - CLICKER_MIN) * CLICKER_STEP; }
+function clickerPrice(n){ return CLICKER_BASE + (Math.max(CLICKER_MIN, n) - CLICKER_MIN) * CLICKER_STEP; }
 
 /* ============================================================
    Products
    images: [...]     first image shows on the card, rest are thumbnails
    personalize: true customer types a name (max nameMax letters)
-   nameClicker: true name clicker — 1–8 clickers, one letter each
+   nameClicker: true name clicker — 2–8 clickers, one letter each
    ============================================================ */
 const PRODUCTS = [
   { id: "crayon-lipbalm-holder", name: "Crayon Lip Balm Holder", price: 7.00, category: "gifts", images: ["02dd53f5-76bd-4a1d-82bc-26e3c6dc790e.JPG"] },
