@@ -529,3 +529,9 @@ button{ font-family: inherit; }
 .opt-chip.on{ background:#3457D5; border-color:#3457D5; color:#fff; }
 
 .custom-char{ margin:14px 0 6px; padding:10px 14px; background:#FFF4D6; border:2px solid #FFC145; border-radius:10px; font-size:.92rem; line-height:1.45; color:#1B1F3B; }
+
+.card-media img.fit, .modal-preview img.fit{ object-fit: contain; background:#f3f1ee; }
+.char-grid{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.char-chip{ display:flex; align-items:center; gap:6px; background:#fff; border:2px solid #FFC145; border-radius:999px; padding:6px 12px 6px 8px; font:inherit; font-weight:700; color:#1B1F3B; cursor:pointer; }
+.char-chip:hover{ background:#FFE9A8; }
+.char-ico{ font-size:1.35rem; line-height:1; }
