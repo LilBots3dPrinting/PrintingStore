@@ -550,8 +550,12 @@ function syncClickersToName(){
   }
 }
 
+const CUSTOM_CHARS = ["Fire", "Flower", "Heart", "Paw", "Sports (any sport)", "Apple", "Strawberry", "Star"];
 function renderStation(){
   const box = document.getElementById("stationBlock");
+  const note = document.getElementById("itemNote"), cc = document.getElementById("customCharBlock");
+  if (note) note.placeholder = isStation(activeProduct) ? "e.g. heart on the 2nd clicker, fire on the last one" : "e.g. make the eyes black, or it's a birthday gift";
+  if (cc){ cc.hidden = !isStation(activeProduct); if (isStation(activeProduct)) cc.innerHTML = `<strong>Want a custom character?</strong> Write it in the notes below and tell us <strong>which place</strong> to put it (for example: “heart on the 2nd clicker”). Characters you can choose: ${CUSTOM_CHARS.join(", ")}.`; }
   if (!box) return;
   if (!isStation(activeProduct)){ box.hidden = true; box.innerHTML = ""; return; }
   box.hidden = false;
