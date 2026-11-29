@@ -830,7 +830,7 @@ console.log("Little Bot app", APP_VERSION);
 const SEND_ORDER_EMAIL = "LittleBotCreates@gmail.com";
 // Paste your Google Apps Script web app URL here (see google-apps-script.gs). While it is empty, FormSubmit is used instead.
 const ORDER_SCRIPT_URLS = [
-  "https://script.google.com/macros/s/AKfycbxhWNw_M6bzWpjJRlvzrGNxhQQ21ceCHWA2MbQ8_IJqS_YgVxZew_c1EmJBEfq_HkvIAQ/exec",   // 1st: tried first
+  "https://script.google.com/macros/s/AKfycbx_JFInTG4Fu9qogZ5Flv3C0Y2finhx3QJe2TliEhhkMG5HZZ8y5VsDhXM5sp76wWyDfg/exec",   // 1st: tried first
   "https://script.google.com/macros/s/AKfycbxY34Zirl9EChq4XLrEN8wINwNveWOt6Y9WonKMLsgT1hJqVAqX8gTSzJKiTF2XHsvz/exec"    // 2nd: used only if the 1st fails
 ];
 const ORDER_SCRIPT_URL = ORDER_SCRIPT_URLS[0];
