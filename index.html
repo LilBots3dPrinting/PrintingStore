@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=8">
+<link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
 
@@ -164,7 +164,7 @@
       </div>
       <div class="contact-card">
         <h3>Before you ask</h3>
-        <p>Every print is made to order in the color you choose. Specialty and dual/triple colors add $1. Name prints hold up to 10 letters — name clickers hold up to 8.</p>
+        <p>Every print is made to order in the color you choose. Specialty and dual/triple colors add $1. Name prints and name clickers hold up to 10 letters.</p>
       </div>
     </div>
   </section>
@@ -220,6 +220,8 @@
           <p class="selected-color">Selected: <span id="selectedColorName">White</span></p>
         </div>
 
+        <div class="station-options" id="stationBlock" hidden></div>
+
         <div class="personalize" id="personalizeBlock" hidden>
           <p class="picker-label">Add your name</p>
           <input type="text" id="nameInput" class="name-input" maxlength="10" placeholder="e.g. Aarush" autocomplete="off" aria-describedby="nameHint">
@@ -229,10 +231,10 @@
             <p class="picker-label">How many clickers?</p>
             <div class="qty-stepper">
               <button id="clickerMinus" aria-label="Fewer clickers">−</button>
-              <span id="clickerValue">1</span>
+              <span id="clickerValue">2</span>
               <button id="clickerPlus" aria-label="More clickers">+</button>
             </div>
-            <p class="clicker-note">$2 for one clicker, $1 for each one after that. Max 8.</p>
+            <p class="clicker-note">2 clickers $5 · 3 $6 · 4 $8 · 5 $9 · 6 $11 · 7 $13 · 8 $15 · 9 $18 · 10 $20.</p>
           </div>
         </div>
 
@@ -324,6 +326,6 @@
 
 <!-- PayPal SDK: replace client-id=test with your own live/sandbox Client ID from developer.paypal.com -->
 <!-- <script src="https://www.paypal.com/sdk/js?client-id=AX_K2SxPqMtdPkCUqqKrFW0aiKCTaGlM_iJQV1O76ANeTv2gujgDNhIG0_OUcbFfarC-jjHGnmL1EAuR&currency=USD&intent=capture&disable-funding=card,credit,paylater,venmo"></script> -->
-<script src="app.js?v=13"></script>
+<script src="app.js?v=15"></script>
 </body>
 </html>
