@@ -98,21 +98,29 @@ function swatchStyle(c){
 }
 
 /* ============================================================
-   Name clicker pricing: $5 for 2 clickers, +$1 for each extra,
-   up to 8. The name has one letter per clicker, so a 5-letter
-   name is 5 clickers and costs $8.
+   Name clicker pricing (from the Clicker Station price sheet):
+   2 = $5, 3 = $6, 4 = $8, 5 = $9, 6 = $11, 7 = $13, 8 = $15, 9 = $18, 10 = $20. The name has
+   one letter per clicker, so a 5-letter name is 5 clickers = $9.
    ============================================================ */
 const CLICKER_BASE = 5.00;   // price for the minimum (2-clicker) name clicker
 const CLICKER_STEP = 1.00;   // added for each extra clicker
 const CLICKER_MIN = 2;
-const CLICKER_MAX = 8;
-function clickerPrice(n){ return CLICKER_BASE + (Math.max(CLICKER_MIN, n) - CLICKER_MIN) * CLICKER_STEP; }
+const CLICKER_MAX = 10;
+const CLICKER_PRICES = { 2:5, 3:6, 4:8, 5:9, 6:11, 7:13, 8:15, 9:18, 10:20 };
+
+/* Clicker Station options (every clicker product): click sound + keychain. Woven keychain is +$1. */
+const STATION_IDS = new Set(["macaron-clicker","name-clicker","minecraft-clickers","dumpling-clickers","pancake-clickers","cookie-oreo-clickers"]);
+const SOUNDS = ["Clicky", "Creamy", "Silent"];
+const KEYCHAINS = [{ n: "Color ring", add: 0 }, { n: "Beaded", add: 0 }, { n: "Woven", add: 1 }];
+const isStation = p => !!p && STATION_IDS.has(p.id);
+const keychainAdd = n => { const k = KEYCHAINS.find(x => x.n === n); return k ? k.add : 0; };
+function clickerPrice(n){ const k = Math.min(CLICKER_MAX, Math.max(CLICKER_MIN, n)); return CLICKER_PRICES[k]; }
 
 /* ============================================================
    Products
    images: [...]     first image shows on the card, rest are thumbnails
    personalize: true customer types a name (max nameMax letters)
-   nameClicker: true name clicker — 2–8 clickers, one letter each
+   nameClicker: true name clicker — 2–10 clickers, one letter each
    ============================================================ */
 const PRODUCTS = [
   { id: "crayon-lipbalm-holder", name: "Crayon Lip Balm Holder", price: 7.00, category: "gifts", images: ["02dd53f5-76bd-4a1d-82bc-26e3c6dc790e.JPG"] },
@@ -224,6 +232,8 @@ function sameLine(a, b){
     && a.color === b.color
     && (a.personalName || "") === (b.personalName || "")
     && (a.clickers || 0) === (b.clickers || 0)
+    && (a.sound || "") === (b.sound || "")
+    && (a.keychain || "") === (b.keychain || "")
     && (a.note || "").trim() === (b.note || "").trim();
 }
 
@@ -278,7 +288,7 @@ function unitPrice(line){
   const p = byId(line.productId);
   if (!p || p.price === null) return 0;
   const base = p.nameClicker ? clickerPrice(line.clickers || CLICKER_MIN) : p.price;
-  return base + colorSurcharge(line.color);
+  return base + colorSurcharge(line.color) + (isStation(p) ? keychainAdd(line.keychain) : 0);
 }
 function linePrice(line){ return unitPrice(line) * line.qty; }
 function cartTotal(){ return cart.reduce((sum, line) => sum + linePrice(line), 0); }
@@ -290,6 +300,8 @@ function lineOptions(line){
   const bits = [line.color];
   if (colorSurcharge(line.color) > 0) bits.push("+" + money(colorSurcharge(line.color)));
   if (p && p.nameClicker) bits.push(`${line.clickers} clicker${line.clickers === 1 ? "" : "s"}`);
+  if (isStation(p) && line.sound) bits.push(`Sound: ${line.sound}`);
+  if (isStation(p) && line.keychain) bits.push(`Keychain: ${line.keychain}` + (keychainAdd(line.keychain) ? ` +${money(keychainAdd(line.keychain))}` : ""));
   if (line.personalName) bits.push(`Name: “${line.personalName}”`);
   return bits.join(" · ");
 }
@@ -381,6 +393,8 @@ let activeImageIndex = 0;
 let activeName = "";
 let activeClickers = CLICKER_MIN;
 let activeNote = "";
+let activeSound = SOUNDS[0];
+let activeKeychain = KEYCHAINS[0].n;
 
 function openProductModal(id){
   const p = byId(id);
@@ -398,6 +412,8 @@ function openProductModal(id){
   activeName = "";
   activeClickers = CLICKER_MIN;
   activeNote = "";
+  activeSound = SOUNDS[0];
+  activeKeychain = KEYCHAINS[0].n;
 
   document.getElementById("modalCategory").textContent =
     CATEGORIES.find(c => c.id === p.category)?.label.replace(/^\p{Emoji}\s*/u, "") || "";
@@ -410,6 +426,7 @@ function openProductModal(id){
   renderGallery();
   renderColorSwatches();
   renderPersonalize();
+  renderStation();
   document.getElementById("itemNote").value = "";
   document.getElementById("qtyValue").textContent = activeQty;
   updateModalPrice();
@@ -533,14 +550,33 @@ function syncClickersToName(){
   }
 }
 
+function renderStation(){
+  const box = document.getElementById("stationBlock");
+  if (!box) return;
+  if (!isStation(activeProduct)){ box.hidden = true; box.innerHTML = ""; return; }
+  box.hidden = false;
+  const chip = (grp, val, label, on) => `<button type="button" class="opt-chip${on ? " on" : ""}" data-grp="${grp}" data-val="${val}">${label}</button>`;
+  box.innerHTML =
+    `<p class="picker-label">Pick your click sound</p><div class="opt-chips">${SOUNDS.map(s => chip("sound", s, s, s === activeSound)).join("")}</div>` +
+    `<p class="picker-label">Pick your keychain</p><div class="opt-chips">${KEYCHAINS.map(k => chip("keychain", k.n, k.n + (k.add ? ` +${money(k.add)}` : ""), k.n === activeKeychain)).join("")}</div>`;
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest(".opt-chip");
+  if (!b || !activeProduct) return;
+  if (b.dataset.grp === "sound") activeSound = b.dataset.val; else activeKeychain = b.dataset.val;
+  renderStation();
+  updateModalPrice();
+});
+
 function updateModalPrice(){
   const p = activeProduct;
   if (!p) return;
-  const unit = unitPrice({ productId: p.id, color: activeColor, qty: 1, clickers: activeClickers });
+  const unit = unitPrice({ productId: p.id, color: activeColor, qty: 1, clickers: activeClickers, keychain: activeKeychain });
   const sur = colorSurcharge(activeColor);
 
   let breakdown = "";
   if (p.nameClicker) breakdown = `${activeClickers} clicker${activeClickers === 1 ? "" : "s"}`;
+  if (isStation(p) && keychainAdd(activeKeychain)) breakdown += (breakdown ? " · " : "") + `${activeKeychain.toLowerCase()} keychain +${money(keychainAdd(activeKeychain))}`;
   if (sur) breakdown += (breakdown ? " · " : "") + `${colorInfo(activeColor).groupLabel.toLowerCase()} +${money(sur)}`;
 
   document.getElementById("modalPrice").innerHTML =
@@ -633,6 +669,8 @@ document.getElementById("addToCartBtn").addEventListener("click", () => {
     note: activeNote.trim(),
     personalName: activeProduct.personalize ? activeName.trim() : "",
     clickers: activeProduct.nameClicker ? activeClickers : 0,
+    sound: isStation(activeProduct) ? activeSound : "",
+    keychain: isStation(activeProduct) ? activeKeychain : "",
   });
   if (!added) return;
   if (added < activeQty) toast("Only " + added + " added: " + limitMessage(activeProduct.id));
