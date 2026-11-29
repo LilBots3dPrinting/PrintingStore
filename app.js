@@ -112,6 +112,11 @@ const CLICKER_PRICES = { 2:5, 3:6, 4:8, 5:9, 6:11, 7:13, 8:15, 9:18, 10:20 };
 const STATION_IDS = new Set(["macaron-clicker","name-clicker","minecraft-clickers","dumpling-clickers","pancake-clickers","cookie-oreo-clickers"]);
 const SOUNDS = ["Clicky", "Creamy", "Silent"];
 const KEYCHAINS = [{ n: "Color ring", add: 0 }, { n: "Beaded", add: 0 }, { n: "Woven", add: 1 }];
+/* Products that come in set colors: no color picker, no "Any color" tag. */
+const FIXED_COLOR_IDS = new Set(["butter-keychain","waffle-keychain","mushroom-keychain","game-controller-keychain","hot-dog","fried-egg","ice-cream-cone","macaron-clicker","dumpling-clickers","pancake-clickers","cookie-oreo-clickers","minecraft-clickers","keychain-1","keychain-2"]);
+const isFixedColor = p => !!p && FIXED_COLOR_IDS.has(p.id);
+const PICK_IDS = new Set(["keychain-1", "keychain-2"]);
+const isPick = p => !!p && PICK_IDS.has(p.id);
 const isStation = p => !!p && STATION_IDS.has(p.id);
 const keychainAdd = n => { const k = KEYCHAINS.find(x => x.n === n); return k ? k.add : 0; };
 function clickerPrice(n){ const k = Math.min(CLICKER_MAX, Math.max(CLICKER_MIN, n)); return CLICKER_PRICES[k]; }
@@ -125,7 +130,7 @@ function clickerPrice(n){ const k = Math.min(CLICKER_MAX, Math.max(CLICKER_MIN, 
 const PRODUCTS = [
   { id: "crayon-lipbalm-holder", name: "Crayon Lip Balm Holder", price: 7.00, category: "gifts", images: ["02dd53f5-76bd-4a1d-82bc-26e3c6dc790e.JPG"] },
   { id: "macaron-clicker", name: "Macaron Clicker", price: 5.00, category: "fidgets", images: ["Macaron.JPG"], best: true },
-  { id: "name-clicker", name: "Name Clicker", price: CLICKER_BASE, priceFrom: true, category: "fidgets", images: ["clickers-hero.jpg", "name-clicker-james.jpg"], personalize: true, nameClicker: true, isNew: true, note: "One clicker per letter" },
+  { id: "name-clicker", name: "Name Clicker", price: CLICKER_BASE, priceFrom: true, category: "fidgets", images: ["clickers-hero.jpg", "name-clicker-james.jpg"], fit: true, personalize: true, nameClicker: true, isNew: true, note: "One clicker per letter" },
   { id: "icecream-lipbalm-holder", name: "Ice Cream Lip Balm Holder", price: 6.00, category: "gifts", images: ["icecream.JPG"] },
   { id: "expandable-sword", name: "Expandable Sword", price: 15.00, category: "fidgets", images: ["Sword.JPG"], best: true },
   { id: "minecraft-clickers", name: "Minecraft Clickers", price: 6.00, category: "fidgets", images: ["1629894a-6a3f-4a4f-8609-26e7d115ca1b.JPG"] },
@@ -297,8 +302,9 @@ function cartCount(){ return cart.reduce((sum, line) => sum + line.qty, 0); }
 // Short description of a line, reused in the cart, checkout and PayPal.
 function lineOptions(line){
   const p = byId(line.productId);
-  const bits = [line.color];
-  if (colorSurcharge(line.color) > 0) bits.push("+" + money(colorSurcharge(line.color)));
+  const fixed = isFixedColor(p);
+  const bits = fixed ? [] : [line.color];
+  if (!fixed && colorSurcharge(line.color) > 0) bits.push("+" + money(colorSurcharge(line.color)));
   if (p && p.nameClicker) bits.push(`${line.clickers} letter click${line.clickers === 1 ? "" : "s"}`);
   if (isStation(p) && line.sound) bits.push(`Sound: ${line.sound}`);
   if (isStation(p) && line.keychain) bits.push(`Keychain: ${line.keychain}` + (keychainAdd(line.keychain) ? ` +${money(keychainAdd(line.keychain))}` : ""));
@@ -322,7 +328,7 @@ function productCardHTML(p){
   if (p.size) metaBits.push("📏 " + p.size);
   if (p.personalize) metaBits.push("✏️ Add a name");
   if (p.note) metaBits.push(p.note);
-  if (p.id !== "custom-order") metaBits.unshift("🎨 Any color");
+  if (p.id !== "custom-order" && !isFixedColor(p)) metaBits.unshift("🎨 Any color");
 
   const shots = productImages(p).length;
 
@@ -330,7 +336,7 @@ function productCardHTML(p){
   <article class="product-card" data-id="${p.id}">
     <span class="card-tape"></span>
     <div class="card-media">
-      <img src="${imgSrc(mainImage(p))}" alt="${esc(p.name)}" width="400" height="400" loading="lazy" decoding="async">
+      <img class="${p.fit ? "fit" : ""}" src="${imgSrc(mainImage(p))}" alt="${esc(p.name)}" width="400" height="400" loading="lazy" decoding="async">
       ${shots > 1 ? `<span class="photo-count">📷 ${shots}</span>` : ""}
       ${badges.length ? `<div class="card-badges">${badges.join("")}</div>` : ""}
     </div>
@@ -425,6 +431,7 @@ function openProductModal(id){
 
   renderGallery();
   renderColorSwatches();
+  { const cp = document.querySelector(".color-picker"); if (cp) cp.hidden = isFixedColor(p); }
   renderPersonalize();
   renderStation();
   document.getElementById("itemNote").value = "";
@@ -449,6 +456,7 @@ function renderGallery(){
   const main = document.getElementById("modalImage");
   main.src = imgSrc(shots[activeImageIndex] || "");
   main.alt = p.name;
+  main.classList.toggle("fit", !!p.fit);
 
   const thumbs = document.getElementById("modalThumbs");
   if (shots.length < 2){
@@ -485,7 +493,7 @@ function renderColorSwatches(){
 function setPreviewTint(){
   const c = colorInfo(activeColor);
   const preview = document.getElementById("modalPreview");
-  preview.style.background = c ? c.hexes[0] + "26" : "";
+  preview.style.background = (c && !isFixedColor(activeProduct)) ? c.hexes[0] + "26" : "";
 }
 
 /* ---------- name / clickers ---------- */
@@ -550,12 +558,13 @@ function syncClickersToName(){
   }
 }
 
-const CUSTOM_CHARS = ["Fire", "Flower", "Heart", "Paw", "Sports (any sport)", "Apple", "Strawberry", "Star"];
+const CUSTOM_CHARS = [{ n: "Fire", e: "🔥" }, { n: "Flower", e: "🌸" }, { n: "Heart", e: "❤️" }, { n: "Paw", e: "🐾" }, { n: "Cat", e: "🐱" }, { n: "Sports", e: "⚽" }, { n: "Apple", e: "🍎" }, { n: "Strawberry", e: "🍓" }, { n: "Star", e: "⭐" }];
 function renderStation(){
   const box = document.getElementById("stationBlock");
   const note = document.getElementById("itemNote"), cc = document.getElementById("customCharBlock");
-  if (note) note.placeholder = isStation(activeProduct) ? "e.g. heart on the 2nd clicker, fire on the last one" : "e.g. make the eyes black, or it's a birthday gift";
-  if (cc){ cc.hidden = !isStation(activeProduct); if (isStation(activeProduct)) cc.innerHTML = `<strong>Want a custom character?</strong> Write it in the notes below and tell us <strong>which place</strong> to put it (for example: “heart on the 2nd clicker”). Characters you can choose: ${CUSTOM_CHARS.join(", ")}.`; }
+  if (note) note.placeholder = isPick(activeProduct) ? "e.g. the blue bear in the top row" : isStation(activeProduct) ? "e.g. heart on the 2nd clicker, fire on the last one" : "e.g. make the eyes black, or it's a birthday gift";
+  if (cc && isPick(activeProduct)){ cc.hidden = false; cc.innerHTML = `<strong>Pick one from the image.</strong> Look at the photo, choose the keychain you want, and tell us which one in the notes below (for example: “the blue bear in the top row”).`; }
+  else if (cc){ cc.hidden = !isStation(activeProduct); if (isStation(activeProduct)) cc.innerHTML = `<div><strong>Want a custom character?</strong> Write it in the notes below and tell us <strong>which place</strong> to put it (for example: “heart on the 2nd clicker”). Tap a character to add it to your notes, then fill in the place (and for sports, which sport).</div><div class="char-grid">${CUSTOM_CHARS.map(c => `<button type="button" class="char-chip" data-char="${c.n}"><span class="char-ico">${c.e}</span><span>${c.n}</span></button>`).join("")}</div>`; }
   if (!box) return;
   if (!isStation(activeProduct)){ box.hidden = true; box.innerHTML = ""; return; }
   box.hidden = false;
@@ -565,6 +574,14 @@ function renderStation(){
     `<p class="picker-label">Pick your keychain</p><div class="opt-chips">${KEYCHAINS.map(k => chip("keychain", k.n, k.n + (k.add ? ` +${money(k.add)}` : ""), k.n === activeKeychain)).join("")}</div>`;
 }
 document.addEventListener("click", (e) => {
+  const ch = e.target.closest(".char-chip");
+  if (ch && activeProduct){
+    const ta = document.getElementById("itemNote");
+    ta.value = (ta.value.trim() ? ta.value.trim() + ", " : "") + ch.dataset.char.toLowerCase() + " on clicker #";
+    activeNote = ta.value; ta.focus();
+    if (isPick(activeProduct)) updateModalPrice();
+    return;
+  }
   const b = e.target.closest(".opt-chip");
   if (!b || !activeProduct) return;
   if (b.dataset.grp === "sound") activeSound = b.dataset.val; else activeKeychain = b.dataset.val;
@@ -599,6 +616,8 @@ function validate(){
   if (roomFor(p.id) < 1) return { ok: false, message: cartCount() >= MAX_CART_ITEMS ? "Cart is full (20 max)" : "Limit reached (10 max)" };
   if (p.personalize && activeName.trim().length === 0)
     return { ok: false, message: "Type a name first" };
+  if (isPick(p) && activeNote.trim().length === 0)
+    return { ok: false, message: "Tell us which one in the notes" };
   if (p.nameClicker && activeName.trim().length !== activeClickers)
     return { ok: false, message: "Letters must match clickers" };
   return { ok: true, message: "Add to cart" };
@@ -651,6 +670,7 @@ document.getElementById("clickerMinus").addEventListener("click", () => {
 
 document.getElementById("itemNote").addEventListener("input", (e) => {
   activeNote = e.target.value;
+  if (isPick(activeProduct)) updateModalPrice();
 });
 
 document.getElementById("closeProductModal").addEventListener("click", closeProductModal);
