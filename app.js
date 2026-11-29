@@ -118,6 +118,7 @@ const isFixedColor = p => !!p && FIXED_COLOR_IDS.has(p.id);
 const PICK_IDS = new Set(["keychain-1"]);
 const isPick = p => !!p && PICK_IDS.has(p.id);
 const isStation = p => !!p && STATION_IDS.has(p.id);
+let activeOpts = {};
 const keychainAdd = n => { const k = KEYCHAINS.find(x => x.n === n); return k ? k.add : 0; };
 function clickerPrice(n){ const k = Math.min(CLICKER_MAX, Math.max(CLICKER_MIN, n)); return CLICKER_PRICES[k]; }
 
@@ -134,59 +135,55 @@ const PRODUCTS = [
   { id: "icecream-lipbalm-holder", name: "Ice Cream Lip Balm Holder", price: 6.00, category: "gifts", images: ["icecream.JPG", "icecream-cone-closed.jpg"], fit: true },
   { id: "expandable-sword", name: "Expandable Sword", price: 15.00, category: "fidgets", images: ["Sword.JPG"], best: true },
   { id: "minecraft-clickers", name: "Minecraft Clickers", price: 6.00, category: "fidgets", images: ["1629894a-6a3f-4a4f-8609-26e7d115ca1b.JPG"] },
-  { id: "dumpling-clickers", name: "Dumpling Clickers", price: 5.00, category: "fidgets", images: ["DUmpling.JPG"] },
-  { id: "pancake-clickers", name: "Pancake Clickers", price: 5.00, category: "fidgets", images: ["Panckakeclicker.JPG"] },
+  { id: "dumpling-clickers", name: "Dumpling Clickers", price: 6.00, category: "fidgets", images: ["DUmpling.JPG", "IMG_9746.jpg"], opts: [{ key: "sunglasses", label: "Sunglasses?", choices: [{ n: "No sunglasses" }, { n: "With sunglasses" }] }] },
+  { id: "pancake-clickers", name: "Pancake Clickers", price: 6.00, category: "fidgets", images: ["Panckakeclicker.JPG"] },
   { id: "cookie-oreo-clickers", name: "Cookies & Oreo Clickers", price: 5.00, category: "fidgets", images: ["051bfb81-ea6b-4c7f-a8e5-2b9d0bf1d23f.JPG"], best: true },
   { id: "fake-iphone", name: "Fake iPhone", price: 7.00, category: "gifts", images: ["Iphone.jpeg"] },
-  { id: "keychain-1", name: "$1 Keychains / Bag Charms", price: 1.00, category: "keychains", images: ["1dollar.jpeg"] },
-  { id: "keychain-3-custom", name: "$3 Name Keychains", price: 3.00, category: "keychains", images: ["3doller.jpeg"], personalize: true, nameMax: 10 },
+  { id: "keychain-3-custom", name: "Custom Name Keychain", price: 5.00, priceFrom: true, nameTiers: [[4,5],[7,6],[10,7]], category: "keychains", images: ["3doller.jpeg"], personalize: true, nameMax: 10, note: "$5 for 1–4 letters · $6 for 5–7 · $7 for 8–10" },
   { id: "vanity-organizer", name: "Vanity Organizer", price: 10.00, category: "jewelry", images: ["IMG_5659.jpeg"], size: "5.5 inches wide" },
   { id: "spilling-drink", name: "Spilling Drink", price: 12.00, category: "gifts", images: ["Spilling.jpeg"], size: "Height 8 inches, plate diameter 5 inches" },
-  { id: "long-dragon", name: "50\" Long Dragon", price: 17.00, category: "fidgets", images: ["dragon.jpeg"], size: "50 inches long", best: true },
+  { id: "long-dragon", name: "50\" Long Dragon", price: 30.00, category: "fidgets", images: ["dragon.jpeg"], size: "50 inches long", best: true },
   { id: "nurse-pen-holder", name: "Nurse Pen Holder", price: 7.00, category: "desk", images: ["nurse1.jpeg"] },
   { id: "polo-pen-holder", name: "Polo T-Shirt Pen Holder", price: 7.00, category: "desk", images: ["Coller.jpeg"] },
-  { id: "shoe-pencil-holder", name: "Shoe Pencil Holder", price: 7.00, category: "desk", images: ["IMG_5604.jpeg"], size: "Length 6 inches, height 3 inches", personalize: true, nameMax: 10 },
+  { id: "shoe-pencil-holder", name: "Shoe Pencil Holder", price: 10.00, category: "desk", images: ["IMG_5604.jpeg"], size: "Length 6 inches, height 3 inches", personalize: true, nameOptional: true, nameAdd: 2, nameMax: 10, note: "$10 plain · $12 with a name" },
   { id: "bookmark-holder", name: "Bookmark Holder", price: 5.00, category: "desk", images: ["BookmarkHolder.jpeg"], note: "Bookmark not included" },
   { id: "dna-pencil-holder", name: "DNA Pencil Holder", price: 8.50, category: "desk", images: ["DNA.jpeg"] },
   { id: "pi-pencil-holder", name: "Pi Pencil Holder", price: 7.00, category: "desk", images: ["Pi.jpeg"] },
   { id: "jewelry-stand", name: "Jewelry Stand", price: 7.00, category: "jewelry", images: ["Jelewry holdger.jpeg"] },
   { id: "world-map-pencil-holder", name: "World Map Pencil Holder", price: 6.50, category: "desk", images: ["World map.jpeg"] },
-  { id: "zipper-bookmark", name: "Zipper Bookmark", price: 2.00, category: "desk", images: ["Bookmark.jpeg"] },
-  { id: "dragon-fidget", name: "Dragon Fidget", price: 7.00, category: "fidgets", images: ["Dragon fidget toy.jpeg"], size: "15 inches long" },
-  { id: "puffer-jacket-holder", name: "Puffer Jacket Holder", price: 8.00, category: "desk", images: ["IMG_5344 2.JPG"], size: "Height 3.25 inches, width 4.5 inches" },
+  { id: "zipper-bookmark", name: "Zipper Bookmark", price: 3.00, category: "desk", images: ["Bookmark.jpeg"] },
+  { id: "dragon-fidget", name: "Dragon Fidget", price: 10.00, category: "fidgets", images: ["Dragon fidget toy.jpeg"], size: "15 inches long" },
+  { id: "puffer-jacket-holder", name: "Puffer Jacket Holder", price: 10.00, category: "desk", images: ["IMG_5344 2.JPG"], size: "Height 3.25 inches, width 4.5 inches" },
   { id: "dress-utility-holder", name: "Dress Utility Holder", price: 7.00, category: "desk", images: ["IMG_5364.jpeg"], size: "Height 4 inches, width 4.5 inches" },
-  { id: "tissue-box", name: "Tissue Box Cover", price: 6.00, category: "desk", images: ["IMG_5347.jpg"] },
   { id: "vanity-tray", name: "Vanity Tray", price: 6.00, category: "jewelry", images: ["IMG_5343 2.JPG"] },
   { id: "heart-pencil-holder", name: "Heart Pencil Holder", price: 6.00, category: "desk", images: ["IMG_5144.JPG"] },
   { id: "jewelry-stand-no-tray", name: "Jewelry Stand (No Tray)", price: 8.00, category: "jewelry", images: ["jewellery-stand.jpeg"], size: "Height 7 inches" },
   { id: "jewelry-stand-with-tray", name: "Jewelry Stand (With Tray)", price: 10.00, category: "jewelry", images: ["IMG_5136.JPG"], size: "Height 7 inches, base plate diameter 5.5 inches", best: true },
   { id: "qtip-travel-case", name: "Q-tip Travel Case", price: 3.00, category: "desk", images: ["IMG_5345.JPG"] },
-  { id: "airpod-case", name: "AirPod Case", price: 4.00, category: "jewelry", images: ["IMG_5150 2.JPG"] },
+  { id: "airpod-case", name: "AirPod Case", price: 5.00, category: "jewelry", personalize: true, nameFree: true, nameMax: 30, nameLabel: "Which AirPods model?", namePlaceholder: "e.g. AirPods Pro 2, AirPods 3", images: ["IMG_5150 2.JPG"] },
   { id: "toad-pencil-holder", name: "Toad Pencil Holder", price: 6.50, category: "desk", images: ["toad-pencil-holder.jpeg"], size: "Height 3.5 inches, width 3 inches" },
-  { id: "heel-makeup-holder", name: "Heel Makeup Holder", price: 7.00, category: "jewelry", images: ["shoe-makeup-holder.jpeg"], size: "Height 5.5 inches, width 5.25 inches" },
-  { id: "female-doctor-coat-holder", name: "Female Doctor Coat Pencil Holder", price: 7.00, category: "desk", images: ["doctor-coat-pencil-holder.jpeg"], size: "Height 4 inches, width 4 inches" },
-  { id: "male-doctor-coat-holder", name: "Male Doctor Coat Utility Holder", price: 9.00, category: "desk", images: ["Malecoat.jpeg"], size: "Height 4 inches, width 6 inches" },
-  { id: "phone-case", name: "Phone Case", price: 3.50, category: "jewelry", images: ["IMG_5341 2.JPG"] },
-  { id: "fidget-toy", name: "Fidget Toy", price: 4.00, category: "fidgets", images: ["IMG_5146.JPG"] },
+  { id: "heel-makeup-holder", name: "Heel Makeup Holder", price: 8.00, category: "jewelry", images: ["shoe-makeup-holder.jpeg"], size: "Height 5.5 inches, width 5.25 inches" },
+  { id: "female-doctor-coat-holder", name: "Female Doctor Coat Pencil Holder", price: 10.00, category: "desk", images: ["doctor-coat-pencil-holder.jpeg"], size: "Height 4 inches, width 4 inches" },
+  { id: "male-doctor-coat-holder", name: "Male Doctor Coat Utility Holder", price: 12.00, category: "desk", images: ["Malecoat.jpeg"], size: "Height 4 inches, width 6 inches" },
+  { id: "fidget-toy", name: "Spiral Fidget Toy", price: 4.00, priceFrom: true, opts: [{ key: "size", label: "Pick a size", choices: [{ n: "Small", price: 4 }, { n: "Medium", price: 6 }, { n: "Large", price: 10 }] }], category: "fidgets", images: ["IMG_5146.JPG"] },
   { id: "cute-dog", name: "Cute Dog", price: 4.00, category: "fidgets", images: ["CFDBDA3A-682A-4A75-915D-78069C838251.jpg"] },
   { id: "travel-toothbrush-holder", name: "Travel Toothbrush Holder", price: 5.00, category: "jewelry", images: ["Toothbrush holder.jpeg"], size: "Height 8 inches, diameter 1.5 inches" },
   { id: "gift-card-holder", name: "Cute Gift Card Holder", price: 3.00, category: "gifts", images: ["IMG_5361.jpeg"] },
   /* ---- New prints, all $5 ---- */
-  { id: "whack-a-mole", name: "Whack-A-Mole Game", price: 5.00, category: "fidgets", images: ["IMG_9758.jpg", "IMG_9759.jpg"], isNew: true },
-  { id: "munchables-tray", name: "Munchables Snack Tray", price: 5.00, category: "fidgets", images: ["IMG_9757.jpg"], isNew: true },
-  { id: "dragon-egg", name: "Dragon Egg", price: 5.00, category: "gifts", images: ["IMG_9762.jpg"], isNew: true },
-  { id: "ice-cream-sword", name: "Ice Cream Cone Fidget Sword", price: 10.00, category: "fidgets", images: ["icecream-cone-open.jpg", "icecream-cone-closed.jpg"], fit: true, isNew: true, note: "Twists out into a sword" },
-  { id: "ice-cream-cone", name: "Ice Cream Cone", price: 5.00, category: "gifts", images: ["IMG_9764.jpg"], isNew: true },
+  { id: "whack-a-mole", name: "Whack-A-Mole Game", price: 12.00, category: "fidgets", images: ["IMG_9758.jpg", "IMG_9759.jpg"], isNew: true },
+  { id: "munchables-tray", name: "Munchables Snack Tray", price: 12.00, category: "fidgets", images: ["IMG_9757.jpg"], isNew: true },
+  { id: "dragon-egg", name: "Dragon Egg", price: 10.00, category: "gifts", images: ["IMG_9762.jpg"], isNew: true },
+  { id: "ice-cream-sword", name: "Ice Cream Cone Fidget Sword", price: 10.00, category: "fidgets", images: ["IMG_9764.jpg"], isNew: true, note: "Twists out into a sword" },
+  { id: "ice-cream-cone", name: "Ice Cream Cone", price: 5.00, category: "gifts", images: ["icecream-cone-open.jpg", "icecream-cone-closed.jpg"], fit: true, isNew: true },
   { id: "hot-dog", name: "Hot Dog", price: 5.00, category: "fidgets", images: ["IMG_9745.jpg"], isNew: true },
   { id: "fried-egg", name: "Cute Fried Egg", price: 5.00, category: "fidgets", images: ["IMG_9751.jpg"], isNew: true },
-  { id: "puzzle-fidget-ball", name: "Puzzle Fidget Ball", price: 5.00, category: "fidgets", images: ["IMG_9752.jpg"], isNew: true },
-  { id: "emoji-container", name: "Sunglasses Emoji Container", price: 5.00, category: "gifts", images: ["IMG_9746.jpg"], isNew: true },
-  { id: "spiral-wave-sculpture", name: "Spiral Wave Sculpture", price: 5.00, category: "gifts", images: ["IMG_9744.jpg"], isNew: true },
-  { id: "spiral-cone", name: "Spiral Cone Sculpture", price: 5.00, category: "gifts", images: ["IMG_9763.jpg"], isNew: true },
+  { id: "puzzle-fidget-ball", name: "Clicky Fidget Ball", price: 4.00, category: "fidgets", images: ["IMG_9752.jpg"], isNew: true },
+  { id: "spiral-wave-sculpture", name: "Twisty Spiral Wave", price: 7.00, category: "gifts", images: ["IMG_9744.jpg"], isNew: true },
+  { id: "spiral-cone", name: "Spiral Cone Sculpture", price: 6.00, category: "gifts", images: ["IMG_9763.jpg"], isNew: true },
   { id: "game-controller-keychain", name: "Game Controller Keychain", price: 5.00, category: "keychains", images: ["IMG_9747.jpg"], isNew: true },
   { id: "waffle-keychain", name: "Waffle Keychain", price: 5.00, category: "keychains", images: ["IMG_9748.jpg"], isNew: true },
   { id: "mushroom-keychain", name: "Mushroom Keychain", price: 5.00, category: "keychains", images: ["IMG_9749.jpg"], isNew: true },
-  { id: "butter-keychain", name: "Butter Stick Keychain", price: 5.00, category: "keychains", images: ["IMG_9750.jpg"], isNew: true },
+  { id: "butter-keychain", name: "Butter Stick Keychain", price: 6.00, category: "keychains", images: ["IMG_9750.jpg"], isNew: true },
   { id: "custom-order", name: "Custom Order", price: null, category: "custom", images: ["Customorder.jpeg"], note: "Prices vary based on request" },
 ];
 
@@ -219,6 +216,7 @@ function loadCart(){
     // enforce the limits on carts saved before they existed
     const per = {}; let total = 0; const out = [];
     for (const l of parsed){
+      if (!l || !PRODUCTS.some(x => x.id === l.productId)) continue;
       const room = Math.min(MAX_PER_ITEM - (per[l.productId] || 0), MAX_CART_ITEMS - total);
       const qty = Math.min(l.qty, room);
       if (qty > 0){ out.push({ ...l, qty }); per[l.productId] = (per[l.productId] || 0) + qty; total += qty; }
@@ -238,6 +236,7 @@ function sameLine(a, b){
     && (a.clickers || 0) === (b.clickers || 0)
     && (a.sound || "") === (b.sound || "")
     && (a.keychain || "") === (b.keychain || "")
+    && JSON.stringify(a.opts || {}) === JSON.stringify(b.opts || {})
     && (a.note || "").trim() === (b.note || "").trim();
 }
 
@@ -291,7 +290,10 @@ function removeLine(index){
 function unitPrice(line){
   const p = byId(line.productId);
   if (!p || p.price === null) return 0;
-  const base = p.nameClicker ? clickerPrice(line.clickers || CLICKER_MIN) : p.price;
+  let base = p.nameClicker ? clickerPrice(line.clickers || CLICKER_MIN) : p.price;
+  if (p.nameTiers && line.personalName){ const n = line.personalName.length; const t = p.nameTiers.find(x => n <= x[0]) || p.nameTiers[p.nameTiers.length - 1]; base = t[1]; }
+  if (p.opts) for (const g of p.opts){ const c = g.choices.find(x => x.n === (line.opts || {})[g.key]) || g.choices[0]; if (c.price != null) base = c.price; if (c.add) base += c.add; }
+  if (p.nameOptional && line.personalName) base += p.nameAdd;
   return base + colorSurcharge(line.color) + (isStation(p) ? keychainAdd(line.keychain) : 0);
 }
 function linePrice(line){ return unitPrice(line) * line.qty; }
@@ -307,7 +309,8 @@ function lineOptions(line){
   if (p && p.nameClicker) bits.push(`${line.clickers} letter click${line.clickers === 1 ? "" : "s"}`);
   if (isStation(p) && line.sound) bits.push(`Sound: ${line.sound}`);
   if (isStation(p) && line.keychain) bits.push(`Keychain: ${line.keychain}` + (keychainAdd(line.keychain) ? ` +${money(keychainAdd(line.keychain))}` : ""));
-  if (line.personalName) bits.push(`Name: “${line.personalName}”`);
+  if (p && p.opts) for (const g of p.opts){ const v = (line.opts || {})[g.key] || g.choices[0].n; bits.push(`${g.label.replace(/\?$/, "")}: ${v}`); }
+  if (line.personalName) bits.push(p && p.nameFree ? `${p.nameLabel.replace(/\?$/, "")}: ${line.personalName}` : `Name: “${line.personalName}”`);
   return bits.join(" · ");
 }
 
@@ -325,7 +328,7 @@ function productCardHTML(p){
 
   const metaBits = [];
   if (p.size) metaBits.push("📏 " + p.size);
-  if (p.personalize) metaBits.push("✏️ Add a name");
+  if (p.personalize) metaBits.push(p.nameFree ? "✏️ Pick your model" : "✏️ Add a name");
   if (p.note) metaBits.push(p.note);
   if (p.id !== "custom-order" && !isFixedColor(p)) metaBits.unshift("🎨 Any color");
 
@@ -419,6 +422,7 @@ function openProductModal(id){
   activeNote = "";
   activeSound = SOUNDS[0];
   activeKeychain = KEYCHAINS[0].n;
+  activeOpts = {}; (p.opts || []).forEach(g => activeOpts[g.key] = g.choices[0].n);
 
   document.getElementById("modalCategory").textContent =
     CATEGORIES.find(c => c.id === p.category)?.label.replace(/^\p{Emoji}\s*/u, "") || "";
@@ -511,7 +515,9 @@ function renderPersonalize(){
   block.hidden = false;
   input.value = "";
   input.maxLength = nameLimit(p);
-  input.placeholder = p.nameClicker ? "e.g. AARUSH" : "e.g. Aarush";
+  input.placeholder = p.namePlaceholder || (p.nameClicker ? "e.g. AARUSH" : "e.g. Aarush");
+  const lab = block.querySelector(".picker-label");
+  if (lab) lab.textContent = p.nameLabel || (p.nameOptional ? `Add a name (+${money(p.nameAdd)}) — optional` : "Add your name");
 
   if (p.nameClicker){
     clickerBlock.hidden = false;
@@ -542,6 +548,12 @@ function updateNameHint(){
       hint.textContent = `${need} letter${need === 1 ? "" : "s"}, ${need} clicker${need === 1 ? "" : "s"} — that works.`;
       hint.className = "name-hint ok";
     }
+  } else if (p.nameFree){
+    hint.textContent = "We need this so the case fits.";
+    hint.className = "name-hint";
+  } else if (p.nameOptional && !activeName.length){
+    hint.textContent = `Leave blank for the plain one (${money(p.price)}).`;
+    hint.className = "name-hint";
   } else {
     hint.textContent = `${activeName.length} of ${limit} letters used`;
     hint.className = "name-hint";
@@ -565,10 +577,12 @@ function renderStation(){
   if (cc && isPick(activeProduct)){ cc.hidden = false; cc.innerHTML = `<strong>Pick one from the image.</strong> Look at the photo, choose the keychain you want, and tell us which one in the notes below (for example: “the blue bear in the top row”).`; }
   else if (cc){ const nc = !!(activeProduct && activeProduct.nameClicker); cc.hidden = !nc; if (!nc) cc.innerHTML = ""; else cc.innerHTML = `<div><strong>Want a custom character?</strong> Write it in the notes below and tell us <strong>which place</strong> to put it (for example: “heart on the 2nd clicker”). Tap a character to add it to your notes, then fill in the place (and for sports, which sport).</div><div class="char-grid">${CUSTOM_CHARS.map(c => `<button type="button" class="char-chip" data-char="${c.n}"><span class="char-ico">${c.e}</span><span>${c.n}</span></button>`).join("")}</div>`; }
   if (!box) return;
-  if (!isStation(activeProduct)){ box.hidden = true; box.innerHTML = ""; return; }
+  if (!isStation(activeProduct) && !(activeProduct && activeProduct.opts)){ box.hidden = true; box.innerHTML = ""; return; }
   box.hidden = false;
   const chip = (grp, val, label, on) => `<button type="button" class="opt-chip${on ? " on" : ""}" data-grp="${grp}" data-val="${val}">${label}</button>`;
-  box.innerHTML =
+  const optsHTML = ((activeProduct && activeProduct.opts) || []).map(g => `<p class="picker-label">${esc(g.label)}</p><div class="opt-chips">${g.choices.map(c => chip("opt:" + g.key, c.n, c.n + (c.price != null ? ` — ${money(c.price)}` : c.add ? ` +${money(c.add)}` : ""), activeOpts[g.key] === c.n)).join("")}</div>`).join("");
+  if (!isStation(activeProduct)){ box.innerHTML = optsHTML; return; }
+  box.innerHTML = optsHTML +
     `<p class="picker-label">Pick your click sound</p><div class="opt-chips">${SOUNDS.map(s => chip("sound", s, s, s === activeSound)).join("")}</div>` +
     `<p class="picker-label">Pick your keychain</p><div class="opt-chips">${KEYCHAINS.map(k => chip("keychain", k.n, k.n + (k.add ? ` +${money(k.add)}` : ""), k.n === activeKeychain)).join("")}</div>`;
 }
@@ -583,7 +597,7 @@ document.addEventListener("click", (e) => {
   }
   const b = e.target.closest(".opt-chip");
   if (!b || !activeProduct) return;
-  if (b.dataset.grp === "sound") activeSound = b.dataset.val; else activeKeychain = b.dataset.val;
+  if (b.dataset.grp.startsWith("opt:")) activeOpts[b.dataset.grp.slice(4)] = b.dataset.val; else if (b.dataset.grp === "sound") activeSound = b.dataset.val; else activeKeychain = b.dataset.val;
   renderStation();
   updateModalPrice();
 });
@@ -591,7 +605,7 @@ document.addEventListener("click", (e) => {
 function updateModalPrice(){
   const p = activeProduct;
   if (!p) return;
-  const unit = unitPrice({ productId: p.id, color: activeColor, qty: 1, clickers: activeClickers, keychain: activeKeychain });
+  const unit = unitPrice({ productId: p.id, color: activeColor, qty: 1, clickers: activeClickers, keychain: activeKeychain, personalName: p.personalize ? activeName.trim() : "", opts: activeOpts });
   const sur = colorSurcharge(activeColor);
 
   let breakdown = "";
@@ -613,8 +627,8 @@ function validate(){
   const p = activeProduct;
   if (!p) return { ok: false, message: "Add to cart" };
   if (roomFor(p.id) < 1) return { ok: false, message: cartCount() >= MAX_CART_ITEMS ? "Cart is full (20 max)" : "Limit reached (10 max)" };
-  if (p.personalize && activeName.trim().length === 0)
-    return { ok: false, message: "Type a name first" };
+  if (p.personalize && !p.nameOptional && activeName.trim().length === 0)
+    return { ok: false, message: p.nameFree ? "Tell us your model first" : "Type a name first" };
   if (isPick(p) && activeNote.trim().length === 0)
     return { ok: false, message: "Tell us which one in the notes" };
   if (p.nameClicker && activeName.trim().length !== activeClickers)
@@ -694,6 +708,7 @@ document.getElementById("addToCartBtn").addEventListener("click", () => {
     clickers: activeProduct.nameClicker ? activeClickers : 0,
     sound: isStation(activeProduct) ? activeSound : "",
     keychain: isStation(activeProduct) ? activeKeychain : "",
+    opts: activeProduct.opts ? { ...activeOpts } : undefined,
   });
   if (!added) return;
   if (added < activeQty) toast("Only " + added + " added: " + limitMessage(activeProduct.id));
