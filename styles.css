@@ -520,3 +520,10 @@ button{ font-family: inherit; }
 /* home page hero: one photo of the clickers, laid out horizontally */
 .hero-gallery.hero-single{ height:auto; display:flex; justify-content:center; align-items:center; }
 .hero-clickers{ width:100%; max-width:560px; height:auto; object-fit:contain; border-radius:20px; box-shadow:0 14px 34px rgba(27,31,59,.22); }
+
+/* Clicker Station options */
+.station-options{ margin: 14px 0 4px; }
+.station-options .picker-label{ margin: 10px 0 6px; }
+.opt-chips{ display:flex; flex-wrap:wrap; gap:8px; }
+.opt-chip{ border:2px solid var(--line, #d9dcea); background:#fff; color:var(--ink, #1B1F3B); font:inherit; font-weight:700; padding:8px 14px; border-radius:999px; cursor:pointer; }
+.opt-chip.on{ background:#3457D5; border-color:#3457D5; color:#fff; }
