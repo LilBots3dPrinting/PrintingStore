@@ -517,7 +517,6 @@ button{ font-family: inherit; }
 .phone-row #ordPhone{ flex:1 1 auto; min-width:0; }
 .phone-hint{ font-size:.78rem; opacity:.75; margin-top:4px; }
 
-/* home page hero: one straight photo of the clickers */
+/* home page hero: one photo of the clickers, laid out horizontally */
 .hero-gallery.hero-single{ height:auto; display:flex; justify-content:center; align-items:center; }
-.hero-clickers{ height:440px; width:auto; max-width:100%; object-fit:contain; border-radius:20px; box-shadow:0 14px 34px rgba(27,31,59,.22); }
-@media (max-width: 760px){ .hero-clickers{ height:340px; } }
+.hero-clickers{ width:100%; max-width:560px; height:auto; object-fit:contain; border-radius:20px; box-shadow:0 14px 34px rgba(27,31,59,.22); }
