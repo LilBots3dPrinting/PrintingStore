@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
 
@@ -302,7 +302,17 @@
       <label class="field" for="ordAddress">Address <span class="optional">optional</span></label>
       <textarea class="note-input" id="ordAddress" name="address" rows="2" autocomplete="street-address"></textarea>
       <label class="field" for="ordPhone">Phone <span class="optional">optional</span></label>
-      <input class="name-input" id="ordPhone" name="phone" type="tel" autocomplete="tel">
+      <div class="phone-row">
+        <select id="ordCountry" class="name-input phone-country" aria-label="Country code">
+          <option value="+1" selected>🇺🇸 +1</option>
+          <option value="+1">🇨🇦 +1</option>
+          <option value="+44">🇬🇧 +44</option>
+          <option value="+91">🇮🇳 +91</option>
+          <option value="+52">🇲🇽 +52</option>
+        </select>
+        <input class="name-input" id="ordPhone" name="phone" type="tel" autocomplete="tel-national" inputmode="numeric" pattern="[0-9]{10}" placeholder="10 digits" aria-describedby="ordPhoneHint">
+      </div>
+      <div id="ordPhoneHint" class="phone-hint">Numbers only, exactly 10 digits. Leave blank to skip.</div>
       <p class="form-error" id="orderError" role="alert" hidden></p>
       <button type="submit" class="btn btn-primary btn-block" id="orderSubmit">Send Order</button>
     </form>
@@ -332,6 +342,6 @@
 
 <!-- PayPal SDK: replace client-id=test with your own live/sandbox Client ID from developer.paypal.com -->
 <!-- <script src="https://www.paypal.com/sdk/js?client-id=AX_K2SxPqMtdPkCUqqKrFW0aiKCTaGlM_iJQV1O76ANeTv2gujgDNhIG0_OUcbFfarC-jjHGnmL1EAuR&currency=USD&intent=capture&disable-funding=card,credit,paylater,venmo"></script> -->
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
