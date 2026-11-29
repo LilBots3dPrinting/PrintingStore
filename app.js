@@ -825,7 +825,7 @@ function sendOrderEmail(details, lines, total){
    Open it and click Activate, or Send Order will show an error.
    Order number format: YYYYMMDDHHMM (local time).
    ============================================================ */
-const APP_VERSION = "order-v4";
+const APP_VERSION = "order-v5";
 console.log("Little Bot app", APP_VERSION);
 const SEND_ORDER_EMAIL = "LittleBotCreates@gmail.com";
 // Paste your Google Apps Script web app URL here (see google-apps-script.gs). While it is empty, FormSubmit is used instead.
@@ -845,6 +845,18 @@ function makeOrderNumber(){
 function showModal(m){ m.classList.add("open"); m.setAttribute("aria-hidden", "false"); }
 function hideModal(m){ m.classList.remove("open"); m.setAttribute("aria-hidden", "true"); }
 
+// Phone box: digits only, max 10. Pasted numbers like (551) 404-0795 or +1 551... are cleaned up.
+(function(){
+  const ph = document.getElementById("ordPhone");
+  if (!ph) return;
+  ph.addEventListener("input", () => {
+    let d = ph.value.replace(/\D/g, "");
+    const cc = (document.getElementById("ordCountry").value || "").replace(/\D/g, "");
+    if (d.length > 10 && d.startsWith(cc)) d = d.slice(cc.length);   // pasted with country code
+    ph.value = d.slice(0, 10);
+  });
+})();
+
 function openOrderForm(){
   if (cart.length === 0) return;
   document.getElementById("orderError").hidden = true;
@@ -860,10 +872,12 @@ async function submitOrder(e){
   const name = document.getElementById("ordName").value.trim();
   const email = document.getElementById("ordEmail").value.trim();
   const address = document.getElementById("ordAddress").value.trim();
-  const phone = document.getElementById("ordPhone").value.trim();
+  const phoneDigits = document.getElementById("ordPhone").value.replace(/\D/g, "");
+  const phone = phoneDigits ? document.getElementById("ordCountry").value + " " + phoneDigits : "";
   err.hidden = true;
   if (!name){ err.textContent = "Please enter your name."; err.hidden = false; return; }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ err.textContent = "Please enter a valid email address."; err.hidden = false; return; }
+  if (phoneDigits && phoneDigits.length !== 10){ err.textContent = "Phone number must be exactly 10 digits (numbers only), or leave it blank."; err.hidden = false; document.getElementById("ordPhone").focus(); return; }
   if (cart.length === 0){ err.textContent = "Your cart is empty."; err.hidden = false; return; }
 
   const orderNo = makeOrderNumber(), total = cartTotal();
