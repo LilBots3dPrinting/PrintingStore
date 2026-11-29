@@ -299,7 +299,7 @@ function lineOptions(line){
   const p = byId(line.productId);
   const bits = [line.color];
   if (colorSurcharge(line.color) > 0) bits.push("+" + money(colorSurcharge(line.color)));
-  if (p && p.nameClicker) bits.push(`${line.clickers} clicker${line.clickers === 1 ? "" : "s"}`);
+  if (p && p.nameClicker) bits.push(`${line.clickers} letter click${line.clickers === 1 ? "" : "s"}`);
   if (isStation(p) && line.sound) bits.push(`Sound: ${line.sound}`);
   if (isStation(p) && line.keychain) bits.push(`Keychain: ${line.keychain}` + (keychainAdd(line.keychain) ? ` +${money(keychainAdd(line.keychain))}` : ""));
   if (line.personalName) bits.push(`Name: “${line.personalName}”`);
@@ -579,7 +579,7 @@ function updateModalPrice(){
   const sur = colorSurcharge(activeColor);
 
   let breakdown = "";
-  if (p.nameClicker) breakdown = `${activeClickers} clicker${activeClickers === 1 ? "" : "s"}`;
+  if (p.nameClicker) breakdown = `${activeClickers} letter click${activeClickers === 1 ? "" : "s"}`;
   if (isStation(p) && keychainAdd(activeKeychain)) breakdown += (breakdown ? " · " : "") + `${activeKeychain.toLowerCase()} keychain +${money(keychainAdd(activeKeychain))}`;
   if (sur) breakdown += (breakdown ? " · " : "") + `${colorInfo(activeColor).groupLabel.toLowerCase()} +${money(sur)}`;
 
