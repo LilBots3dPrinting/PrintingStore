@@ -115,7 +115,7 @@ const KEYCHAINS = [{ n: "Color ring", add: 0 }, { n: "Beaded", add: 0 }, { n: "W
 /* Products that come in set colors: no color picker, no "Any color" tag. */
 const FIXED_COLOR_IDS = new Set(["butter-keychain","waffle-keychain","mushroom-keychain","game-controller-keychain","hot-dog","fried-egg","ice-cream-cone","macaron-clicker","dumpling-clickers","pancake-clickers","cookie-oreo-clickers","minecraft-clickers","keychain-1","keychain-2"]);
 const isFixedColor = p => !!p && FIXED_COLOR_IDS.has(p.id);
-const PICK_IDS = new Set(["keychain-1", "keychain-2"]);
+const PICK_IDS = new Set(["keychain-1"]);
 const isPick = p => !!p && PICK_IDS.has(p.id);
 const isStation = p => !!p && STATION_IDS.has(p.id);
 const keychainAdd = n => { const k = KEYCHAINS.find(x => x.n === n); return k ? k.add : 0; };
@@ -131,7 +131,7 @@ const PRODUCTS = [
   { id: "crayon-lipbalm-holder", name: "Crayon Lip Balm Holder", price: 7.00, category: "gifts", images: ["02dd53f5-76bd-4a1d-82bc-26e3c6dc790e.JPG"] },
   { id: "macaron-clicker", name: "Macaron Clicker", price: 5.00, category: "fidgets", images: ["Macaron.JPG"], best: true },
   { id: "name-clicker", name: "Name Clicker", price: CLICKER_BASE, priceFrom: true, category: "fidgets", images: ["clickers-hero.jpg", "name-clicker-james.jpg"], fit: true, personalize: true, nameClicker: true, isNew: true, note: "One clicker per letter" },
-  { id: "icecream-lipbalm-holder", name: "Ice Cream Lip Balm Holder", price: 6.00, category: "gifts", images: ["icecream.JPG"] },
+  { id: "icecream-lipbalm-holder", name: "Ice Cream Lip Balm Holder", price: 6.00, category: "gifts", images: ["icecream.JPG", "icecream-cone-closed.jpg"], fit: true },
   { id: "expandable-sword", name: "Expandable Sword", price: 15.00, category: "fidgets", images: ["Sword.JPG"], best: true },
   { id: "minecraft-clickers", name: "Minecraft Clickers", price: 6.00, category: "fidgets", images: ["1629894a-6a3f-4a4f-8609-26e7d115ca1b.JPG"] },
   { id: "dumpling-clickers", name: "Dumpling Clickers", price: 5.00, category: "fidgets", images: ["DUmpling.JPG"] },
@@ -139,7 +139,6 @@ const PRODUCTS = [
   { id: "cookie-oreo-clickers", name: "Cookies & Oreo Clickers", price: 5.00, category: "fidgets", images: ["051bfb81-ea6b-4c7f-a8e5-2b9d0bf1d23f.JPG"], best: true },
   { id: "fake-iphone", name: "Fake iPhone", price: 7.00, category: "gifts", images: ["Iphone.jpeg"] },
   { id: "keychain-1", name: "$1 Keychains / Bag Charms", price: 1.00, category: "keychains", images: ["1dollar.jpeg"] },
-  { id: "keychain-2", name: "$2 Keychains / Bag Charms", price: 2.00, category: "keychains", images: ["Keychains2.jpeg"], best: true },
   { id: "keychain-3-custom", name: "$3 Name Keychains", price: 3.00, category: "keychains", images: ["3doller.jpeg"], personalize: true, nameMax: 10 },
   { id: "vanity-organizer", name: "Vanity Organizer", price: 10.00, category: "jewelry", images: ["IMG_5659.jpeg"], size: "5.5 inches wide" },
   { id: "spilling-drink", name: "Spilling Drink", price: 12.00, category: "gifts", images: ["Spilling.jpeg"], size: "Height 8 inches, plate diameter 5 inches" },
@@ -173,10 +172,10 @@ const PRODUCTS = [
   { id: "travel-toothbrush-holder", name: "Travel Toothbrush Holder", price: 5.00, category: "jewelry", images: ["Toothbrush holder.jpeg"], size: "Height 8 inches, diameter 1.5 inches" },
   { id: "gift-card-holder", name: "Cute Gift Card Holder", price: 3.00, category: "gifts", images: ["IMG_5361.jpeg"] },
   /* ---- New prints, all $5 ---- */
-  { id: "ghost-pumpkin", name: "Ghost in a Pumpkin", price: 5.00, category: "gifts", images: ["IMG_9755.jpg", "IMG_9756.jpg"], isNew: true },
   { id: "whack-a-mole", name: "Whack-A-Mole Game", price: 5.00, category: "fidgets", images: ["IMG_9758.jpg", "IMG_9759.jpg"], isNew: true },
   { id: "munchables-tray", name: "Munchables Snack Tray", price: 5.00, category: "fidgets", images: ["IMG_9757.jpg"], isNew: true },
   { id: "dragon-egg", name: "Dragon Egg", price: 5.00, category: "gifts", images: ["IMG_9762.jpg"], isNew: true },
+  { id: "ice-cream-sword", name: "Ice Cream Cone Fidget Sword", price: 10.00, category: "fidgets", images: ["icecream-cone-open.jpg", "icecream-cone-closed.jpg"], fit: true, isNew: true, note: "Twists out into a sword" },
   { id: "ice-cream-cone", name: "Ice Cream Cone", price: 5.00, category: "gifts", images: ["IMG_9764.jpg"], isNew: true },
   { id: "hot-dog", name: "Hot Dog", price: 5.00, category: "fidgets", images: ["IMG_9745.jpg"], isNew: true },
   { id: "fried-egg", name: "Cute Fried Egg", price: 5.00, category: "fidgets", images: ["IMG_9751.jpg"], isNew: true },
@@ -558,13 +557,13 @@ function syncClickersToName(){
   }
 }
 
-const CUSTOM_CHARS = [{ n: "Fire", e: "🔥" }, { n: "Flower", e: "🌸" }, { n: "Heart", e: "❤️" }, { n: "Paw", e: "🐾" }, { n: "Cat", e: "🐱" }, { n: "Sports", e: "⚽" }, { n: "Apple", e: "🍎" }, { n: "Strawberry", e: "🍓" }, { n: "Star", e: "⭐" }];
+const CUSTOM_CHARS = [{ n: "Fire", e: "🔥" }, { n: "Flower", e: "🌸" }, { n: "Heart", e: "❤️" }, { n: "Paw", e: "🐾" }, { n: "Cat", e: "🐱" }, { n: "Sports", e: "⚽" }, { n: "Apple", e: "🍎" }, { n: "Strawberry", e: "🍓" }, { n: "Star", e: "⭐" }, { n: "Music", e: "🎵" }, { n: "Airplane", e: "✈️" }, { n: "Bike", e: "🚲" }, { n: "Coffee", e: "☕" }, { n: "Candy", e: "🍬" }];
 function renderStation(){
   const box = document.getElementById("stationBlock");
   const note = document.getElementById("itemNote"), cc = document.getElementById("customCharBlock");
-  if (note) note.placeholder = isPick(activeProduct) ? "e.g. the blue bear in the top row" : isStation(activeProduct) ? "e.g. heart on the 2nd clicker, fire on the last one" : "e.g. make the eyes black, or it's a birthday gift";
+  if (note) note.placeholder = isPick(activeProduct) ? "e.g. the blue bear in the top row" : (activeProduct && activeProduct.nameClicker) ? "e.g. heart on the 2nd clicker, fire on the last one" : isStation(activeProduct) ? "e.g. the colors you want, or it's a gift" : "e.g. make the eyes black, or it's a birthday gift";
   if (cc && isPick(activeProduct)){ cc.hidden = false; cc.innerHTML = `<strong>Pick one from the image.</strong> Look at the photo, choose the keychain you want, and tell us which one in the notes below (for example: “the blue bear in the top row”).`; }
-  else if (cc){ cc.hidden = !isStation(activeProduct); if (isStation(activeProduct)) cc.innerHTML = `<div><strong>Want a custom character?</strong> Write it in the notes below and tell us <strong>which place</strong> to put it (for example: “heart on the 2nd clicker”). Tap a character to add it to your notes, then fill in the place (and for sports, which sport).</div><div class="char-grid">${CUSTOM_CHARS.map(c => `<button type="button" class="char-chip" data-char="${c.n}"><span class="char-ico">${c.e}</span><span>${c.n}</span></button>`).join("")}</div>`; }
+  else if (cc){ const nc = !!(activeProduct && activeProduct.nameClicker); cc.hidden = !nc; if (!nc) cc.innerHTML = ""; else cc.innerHTML = `<div><strong>Want a custom character?</strong> Write it in the notes below and tell us <strong>which place</strong> to put it (for example: “heart on the 2nd clicker”). Tap a character to add it to your notes, then fill in the place (and for sports, which sport).</div><div class="char-grid">${CUSTOM_CHARS.map(c => `<button type="button" class="char-chip" data-char="${c.n}"><span class="char-ico">${c.e}</span><span>${c.n}</span></button>`).join("")}</div>`; }
   if (!box) return;
   if (!isStation(activeProduct)){ box.hidden = true; box.innerHTML = ""; return; }
   box.hidden = false;
