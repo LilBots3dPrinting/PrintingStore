@@ -527,3 +527,5 @@ button{ font-family: inherit; }
 .opt-chips{ display:flex; flex-wrap:wrap; gap:8px; }
 .opt-chip{ border:2px solid var(--line, #d9dcea); background:#fff; color:var(--ink, #1B1F3B); font:inherit; font-weight:700; padding:8px 14px; border-radius:999px; cursor:pointer; }
 .opt-chip.on{ background:#3457D5; border-color:#3457D5; color:#fff; }
+
+.custom-char{ margin:14px 0 6px; padding:10px 14px; background:#FFF4D6; border:2px solid #FFC145; border-radius:10px; font-size:.92rem; line-height:1.45; color:#1B1F3B; }
