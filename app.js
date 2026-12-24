@@ -22,14 +22,42 @@ const ORDER_FORM_URL = "https://forms.gle/sfZcHqLcecstn6UR6";
 
 const CATEGORIES = [
   { id: "all", label: "All" },
-  { id: "bestsellers", label: "⭐ Best Sellers" },
-  { id: "fidgets", label: "🧸 Fidgets & Toys" },
-  { id: "desk", label: "✏️ Desk & School" },
-  { id: "jewelry", label: "💎 Jewelry & Accessories" },
-  { id: "keychains", label: "🔑 Keychains" },
-  { id: "gifts", label: "🎁 Gifts" },
-  { id: "custom", label: "✨ Custom Creations" },
+  { id: "bestsellers", label: "Best sellers" },
+  { id: "new", label: "New" },
+  { id: "fidgets", label: "Fidgets and toys" },
+  { id: "desk", label: "Desk and school" },
+  { id: "jewelry", label: "Jewelry and accessories" },
+  { id: "keychains", label: "Keychains" },
+  { id: "gifts", label: "Gifts" },
+  { id: "custom", label: "Custom" },
 ];
+
+/* Price buttons above the grid. A print shows when its price is
+   between min and max. Custom orders have no price, so they only
+   show under "Everything". */
+const BUDGETS = [
+  { id: "any", label: "Everything" },
+  { id: "low", label: "$5 or less", min: 0, max: 5 },
+  { id: "mid", label: "$6 to $10", min: 5.01, max: 10 },
+  { id: "high", label: "$12 and up", min: 10.01, max: Infinity },
+];
+
+/* These prints come first in the grid, in this order. The rest follow. */
+const FEATURED = ["mushroom-keychain", "pancake-clickers", "puffer-jacket-holder", "long-dragon", "name-clicker", "ice-cream-cone", "jewelry-stand-with-tray", "dragon-egg"];
+
+/* Short line under a print's name. Without one here, the card uses the print's note or size. */
+const BLURBS = {
+  "mushroom-keychain": "On a bead chain",
+  "pancake-clickers": "Clicky, creamy or silent",
+  "puffer-jacket-holder": "Pens, scissors, markers",
+  "long-dragon": "50 inches long",
+  "name-clicker": "One button for every letter",
+  "ice-cream-cone": "Never melts",
+  "jewelry-stand-with-tray": "7 inches tall, with tray",
+  "dragon-egg": "Pick any color",
+  "keychain-3-custom": "Up to 10 letters",
+  "airpod-case": "Tell us your model",
+};
 
 /* ============================================================
    Colors — grouped, with a price surcharge per group.
@@ -189,6 +217,7 @@ const PRODUCTS = [
 
 function imgSrc(file){ return "images/" + encodeURIComponent(file).replace(/%2F/g, "/"); }
 function money(n){ return "$" + n.toFixed(2); }
+function shortMoney(n){ return Number.isInteger(n) ? "$" + n : money(n); }
 function byId(id){ return PRODUCTS.find(p => p.id === id); }
 function productImages(p){ return (p.images && p.images.length) ? p.images : []; }
 function mainImage(p){ return productImages(p)[0] || ""; }
@@ -253,7 +282,7 @@ function toast(msg){
   let t = document.getElementById("lbcToast");
   if (!t){
     t = document.createElement("div"); t.id = "lbcToast"; t.setAttribute("role", "status");
-    t.style.cssText = "position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1B1F3B;color:#fff;padding:12px 20px;border-radius:999px;font:600 .92rem 'Work Sans',system-ui,sans-serif;box-shadow:0 10px 24px rgba(27,31,59,.3);z-index:300;max-width:90vw;text-align:center;transition:opacity .2s";
+    t.style.cssText = "position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#12291F;color:#fff;padding:14px 22px;border-radius:10px;font:600 1rem 'Bricolage Grotesque',system-ui,sans-serif;box-shadow:0 10px 24px rgba(27,31,59,.3);z-index:300;max-width:90vw;text-align:center;transition:opacity .2s";
     document.body.appendChild(t);
   }
   t.textContent = msg; t.style.opacity = "1";
@@ -317,77 +346,71 @@ function lineOptions(line){
 /* ============================================================
    Rendering: product cards
    ============================================================ */
+function cardBlurb(p){
+  return BLURBS[p.id] || p.note || p.size || (p.personalize ? "Add a name" : isStation(p) ? "Pick your click sound" : isFixedColor(p) ? "" : "Pick any color");
+}
 function productCardHTML(p){
-  const badges = [];
-  if (p.best) badges.push('<span class="badge badge-best">★ Best seller</span>');
-  if (p.isNew) badges.push('<span class="badge badge-new">New</span>');
-
-  const priceLabel = p.price === null
-    ? "Prices vary"
-    : (p.priceFrom ? "From " + money(p.price) : money(p.price));
-
-  const metaBits = [];
-  if (p.size) metaBits.push("📏 " + p.size);
-  if (p.personalize) metaBits.push(p.nameFree ? "✏️ Pick your model" : "✏️ Add a name");
-  if (p.note) metaBits.push(p.note);
-  if (p.id !== "custom-order" && !isFixedColor(p)) metaBits.unshift("🎨 Any color");
-
-  const shots = productImages(p).length;
-
+  const custom = p.id === "custom-order";
+  const price = p.price === null ? "Prices vary" : (p.priceFrom ? `<small>From</small> ${shortMoney(p.price)}` : shortMoney(p.price));
   return `
   <article class="product-card" data-id="${p.id}">
-    <span class="card-tape"></span>
-    <div class="card-media">
+    <span class="tag-slot" aria-hidden="true"></span>
+    <div class="card-media" data-open="${p.id}">
       <img class="${p.fit ? "fit" : ""}" src="${imgSrc(mainImage(p))}" alt="${esc(p.name)}" width="400" height="400" loading="lazy" decoding="async">
-      ${shots > 1 ? `<span class="photo-count">📷 ${shots}</span>` : ""}
-      ${badges.length ? `<div class="card-badges">${badges.join("")}</div>` : ""}
     </div>
     <div class="card-body">
       <h3>${esc(p.name)}</h3>
-      ${metaBits.length ? `<p class="card-meta">${metaBits.map(esc).join(" &nbsp;·&nbsp; ")}</p>` : ""}
-      <p class="card-price">${priceLabel}</p>
-      <button class="card-cta" data-open="${p.id}">${p.id === "custom-order" ? "Request this →" : "Customize & order →"}</button>
+      <p class="card-meta">${esc(cardBlurb(p))}</p>
+      <div class="card-foot">
+        <span class="card-price${p.price === null ? " small" : ""}">${price}</span>
+        <button class="card-cta" data-open="${p.id}" aria-label="${custom ? "Ask for a custom order" : "Choose " + esc(p.name)}">${custom ? "Ask" : "Choose"}</button>
+      </div>
     </div>
   </article>`;
 }
 
-function renderCategoryPills(){
-  const wrap = document.getElementById("categoryPills");
-  wrap.innerHTML = CATEGORIES.map((c, i) =>
-    `<button class="pill${i === 0 ? " active" : ""}" data-cat="${c.id}" role="tab" aria-selected="${i === 0}">${c.label}</button>`
-  ).join("");
-  wrap.addEventListener("click", (e) => {
-    const btn = e.target.closest(".pill");
-    if (!btn) return;
-    wrap.querySelectorAll(".pill").forEach(p => { p.classList.remove("active"); p.setAttribute("aria-selected", "false"); });
-    btn.classList.add("active");
-    btn.setAttribute("aria-selected", "true");
-    state.category = btn.dataset.cat;
-    renderGrid();
-  });
-}
+const state = { category: "all", budget: "any", query: "" };
 
-const state = { category: "all", query: "" };
+function renderFilters(){
+  document.getElementById("budgetRow").innerHTML = BUDGETS.map(b =>
+    `<button type="button" class="budget" data-budget="${b.id}" aria-pressed="${b.id === state.budget}">${b.label}</button>`).join("");
+  document.getElementById("categoryPills").innerHTML = CATEGORIES.map(c =>
+    `<button type="button" class="pill" data-cat="${c.id}" aria-pressed="${c.id === state.category}">${c.label}</button>`).join("");
+}
+function markFilters(){
+  document.querySelectorAll("[data-budget]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.budget === state.budget)));
+  document.querySelectorAll("[data-cat]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.cat === state.category)));
+}
+document.getElementById("budgetRow").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-budget]");
+  if (b){ state.budget = b.dataset.budget; markFilters(); renderGrid(); }
+});
+document.getElementById("categoryPills").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-cat]");
+  if (b){ state.category = b.dataset.cat; markFilters(); renderGrid(); }
+});
+document.getElementById("resetFilters").addEventListener("click", () => {
+  state.category = "all"; state.budget = "any"; state.query = "";
+  document.getElementById("searchInput").value = "";
+  markFilters(); renderGrid();
+});
+
+const featuredRank = p => { const i = FEATURED.indexOf(p.id); return i < 0 ? FEATURED.length : i; };
 
 function renderGrid(){
-  const grid = document.getElementById("productGrid");
-  const noResults = document.getElementById("noResults");
   const q = state.query.trim().toLowerCase();
-
+  const budget = BUDGETS.find(b => b.id === state.budget);
   const filtered = PRODUCTS.filter(p => {
-    const matchesCategory =
+    const inCategory =
       state.category === "all" ||
-      (state.category === "bestsellers" ? p.best : p.category === state.category);
-    const matchesQuery = !q || p.name.toLowerCase().includes(q);
-    return matchesCategory && matchesQuery;
-  });
+      (state.category === "bestsellers" ? p.best : state.category === "new" ? p.isNew : p.category === state.category);
+    const inBudget = budget.id === "any" || (p.price !== null && p.price >= budget.min && p.price <= budget.max);
+    return inCategory && inBudget && (!q || p.name.toLowerCase().includes(q));
+  }).sort((a, b) => featuredRank(a) - featuredRank(b));
 
-  grid.innerHTML = filtered.map(productCardHTML).join("");
-  noResults.hidden = filtered.length !== 0;
-}
-
-function renderScrollRow(containerId, products){
-  document.getElementById(containerId).innerHTML = products.map(productCardHTML).join("");
+  document.getElementById("productGrid").innerHTML = filtered.map(productCardHTML).join("");
+  document.getElementById("noResults").hidden = filtered.length !== 0;
+  document.getElementById("resultCount").textContent = `${filtered.length} print${filtered.length === 1 ? "" : "s"} shown`;
 }
 
 /* ============================================================
@@ -429,7 +452,7 @@ function openProductModal(id){
   document.getElementById("modalName").textContent = p.name;
 
   const sizeEl = document.getElementById("modalSize");
-  if (p.size){ sizeEl.hidden = false; sizeEl.textContent = "📏 " + p.size; }
+  if (p.size){ sizeEl.hidden = false; sizeEl.textContent = p.size; }
   else { sizeEl.hidden = true; }
 
   renderGallery();
@@ -741,7 +764,6 @@ function renderCart(){
   const cartBtn = document.getElementById("cartToggle");
 
   const count = cartCount();
-  countBadge.hidden = count === 0;
   countBadge.textContent = count;
   cartBtn.setAttribute("aria-label", `Open cart, ${count} item${count === 1 ? "" : "s"}`);
 
@@ -769,7 +791,7 @@ function renderCart(){
           <span>${line.qty}</span>
           <button data-qty-plus="${i}" aria-label="Increase quantity">+</button>
         </div>
-        <button class="note-toggle" data-note-toggle="${i}">💬 ${hasNote ? "Edit note" : "Add a note"}</button>
+        <button class="note-toggle" data-note-toggle="${i}">${hasNote ? "Edit note" : "Add a note"}</button>
         <textarea class="cart-note-input" data-note="${i}" rows="2"
           placeholder="Anything I should know about this one?"
           aria-label="Note for ${esc(p.name)}">${esc(line.note || "")}</textarea>
@@ -826,7 +848,7 @@ function openCheckout(){
     if (!p) return "";
     const note = (line.note || "").trim();
     return `<div class="checkout-line">
-      <span>${esc(p.name)} × ${line.qty}<br><small>${esc(lineOptions(line))}</small>${note ? `<br><small class="checkout-note-line">💬 ${esc(note)}</small>` : ""}</span>
+      <span>${esc(p.name)} × ${line.qty}<br><small>${esc(lineOptions(line))}</small>${note ? `<br><small class="checkout-note-line">Note: ${esc(note)}</small>` : ""}</span>
       <span>${money(linePrice(line))}</span>
     </div>`;
   }).join("");
@@ -1119,33 +1141,10 @@ document.addEventListener("keydown", (e) => {
 /* ============================================================
    Search
    ============================================================ */
-const searchToggle = document.getElementById("searchToggle");
-const searchBox = document.getElementById("searchBox");
-const searchInput = document.getElementById("searchInput");
-
-searchToggle.addEventListener("click", () => {
-  const isOpen = searchBox.classList.toggle("open");
-  searchToggle.setAttribute("aria-expanded", String(isOpen));
-  if (isOpen) searchInput.focus();
-});
-searchInput.addEventListener("input", (e) => {
+document.getElementById("searchInput").addEventListener("input", (e) => {
   state.query = e.target.value;
   renderGrid();
-  document.getElementById("shop").scrollIntoView({ behavior: "smooth", block: "start" });
-});
-document.addEventListener("click", (e) => {
-  if (!searchBox.contains(e.target) && e.target !== searchToggle && !searchToggle.contains(e.target)){
-    searchBox.classList.remove("open");
-    searchToggle.setAttribute("aria-expanded", "false");
-  }
-});
-
-/* ============================================================
-   About photo fallback (shows a placeholder if the image is missing)
-   ============================================================ */
-const creatorPhoto = document.getElementById("creatorPhoto");
-if (creatorPhoto) creatorPhoto.addEventListener("error", () => {
-  creatorPhoto.closest(".about-photo").classList.add("photo-missing");
+  document.getElementById("productGrid").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
 });
 
 /* ============================================================
@@ -1156,8 +1155,6 @@ document.querySelectorAll("#paypal-button-container, .or-divider").forEach(el =>
 document.querySelectorAll(".checkout-note").forEach(el => { if (/paypal/i.test(el.textContent)) el.remove(); });
 { const sb = document.getElementById("sendOrderBtn"); if (sb){ sb.classList.remove("btn-outline"); sb.classList.add("btn-primary"); sb.textContent = "Send Order"; } }
 document.getElementById("year").textContent = new Date().getFullYear();
-renderCategoryPills();
+renderFilters();
 renderGrid();
-renderScrollRow("bestSellersRow", PRODUCTS.filter(p => p.best));
-renderScrollRow("newPrintsRow", PRODUCTS.filter(p => p.isNew));
 renderCart();
