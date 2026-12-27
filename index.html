@@ -255,9 +255,11 @@ label.picker-label{ display: block; }
 /* ---------- Safety note and missing photos ---------- */
 .safety{ margin: 22px 0 0; padding: 12px 16px; border: 2px solid var(--ink); border-radius: 10px; }
 .safety strong{ display: block; }
-.no-photo{ display: flex; align-items: center; justify-content: center; }
+.card-media.no-photo, .modal-preview.no-photo{ display: flex; flex-direction: column; align-items: center; justify-content: center; background: #fff; container-type: inline-size; }
+.no-photo::before{ content: "?"; font-weight: 800; font-size: 62cqw; line-height: .95; color: var(--green); }
 .no-photo img{ display: none; }
-.no-photo::after{ content: "Photo coming soon"; font-weight: 600; color: var(--ink-soft); padding: 12px; text-align: center; }
+.no-photo::after{ content: "Photo coming soon"; font-weight: 700; font-size: clamp(.95rem, 8cqw, 1.5rem); line-height: 1.2; color: var(--ink); padding: 0 8px; text-align: center; }
+.cart-photo-missing{ width: 72px; height: 72px; border-radius: 10px; background: var(--tag-yellow); color: var(--green); font-weight: 800; font-size: 3rem; line-height: 72px; text-align: center; }
 
 /* ---------- Cart drawer ---------- */
 .overlay{ position: fixed; inset: 0; background: rgba(18,41,31,.55); opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 80; }
@@ -612,7 +614,7 @@ label.picker-label{ display: block; }
 
 <footer class="site-footer">
   <div class="wrap footer-inner">
-    <span>© <span id="year"></span> Little Bot Creations · v102</span>
+    <span>© <span id="year"></span> Little Bot Creations · v103</span>
     <span class="footer-links">
       <a href="#contact">Contact us</a>
       <a href="https://forms.gle/sfZcHqLcecstn6UR6" target="_blank" rel="noopener">Custom requests</a>
@@ -2067,6 +2069,11 @@ document.addEventListener("error", (e) => {
   if (box) box.classList.add("no-photo");
   const thumb = img.closest(".thumb");
   if (thumb) thumb.hidden = true;
+  if (img.closest(".cart-item")){
+    const q = document.createElement("div");
+    q.className = "cart-photo-missing"; q.textContent = "?"; q.setAttribute("role", "img"); q.setAttribute("aria-label", img.alt + ", photo coming soon");
+    img.replaceWith(q);
+  }
 }, true);
 document.addEventListener("load", (e) => {
   if (e.target.id === "modalImage") e.target.closest(".modal-preview").classList.remove("no-photo");
