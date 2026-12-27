@@ -43,8 +43,9 @@ const BUDGETS = [
   { id: "high", label: "$12 and up", min: 10.01, max: Infinity },
 ];
 
-/* The best sellers row near the top of the page (six look best). */
-const BEST_ROW = ["name-clicker", "macaron-clicker", "long-dragon", "cookie-oreo-clickers", "expandable-sword", "jewelry-stand-with-tray"];
+/* The best sellers row near the top of the page. The "Best sellers"
+   button uses this list too. Four look best. */
+const BEST_ROW = ["name-clicker", "dragon-egg", "ice-cream-sword", "mushroom-keychain"];
 
 /* These prints come first in the grid, in this order. The rest follow. */
 const FEATURED = ["mushroom-keychain", "pancake-clickers", "puffer-jacket-holder", "long-dragon", "name-clicker", "ice-cream-sword", "jewelry-stand-with-tray", "dragon-egg"];
@@ -209,19 +210,19 @@ function clickerPrice(n){ return CLICKER_BASE + CLICKER_STEP * (Math.min(CLICKER
    ============================================================ */
 const PRODUCTS = [
   { id: "crayon-lipbalm-holder", name: "Crayon Lip Balm Holder", price: 7.00, category: "gifts", images: ["02dd53f5-76bd-4a1d-82bc-26e3c6dc790e.JPG"] },
-  { id: "macaron-clicker", name: "Macaron Clicker", price: 5.00, category: "fidgets", images: ["Macaron.JPG"], best: true },
+  { id: "macaron-clicker", name: "Macaron Clicker", price: 5.00, category: "fidgets", images: ["Macaron.JPG"] },
   { id: "name-clicker", name: "Name Clicker", price: CLICKER_BASE, priceFrom: true, category: "fidgets", images: ["clickers-hero.jpg", "name-clicker-james.jpg"], fit: true, personalize: true, nameClicker: true, isNew: true, note: "One clicker per letter" },
   { id: "icecream-lipbalm-holder", name: "Ice Cream Lip Balm Holder", price: 6.00, category: "gifts", images: ["icecream.JPG", "icecream-cone-closed.jpg"], fit: true },
-  { id: "expandable-sword", name: "Expandable Sword", price: 15.00, category: "fidgets", images: ["Sword.JPG"], best: true },
+  { id: "expandable-sword", name: "Expandable Sword", price: 15.00, category: "fidgets", images: ["Sword.JPG"] },
   { id: "minecraft-clickers", name: "Minecraft Clickers", price: 6.00, category: "fidgets", images: ["1629894a-6a3f-4a4f-8609-26e7d115ca1b.JPG"] },
   { id: "dumpling-clickers", name: "Dumpling Clickers", price: 6.00, category: "fidgets", images: ["DUmpling.JPG", "IMG_9746.jpg"], opts: [{ key: "sunglasses", label: "Sunglasses?", choices: [{ n: "No sunglasses" }, { n: "With sunglasses" }] }] },
   { id: "pancake-clickers", name: "Pancake Clickers", price: 6.00, category: "fidgets", images: ["Panckakeclicker.JPG"] },
-  { id: "cookie-oreo-clickers", name: "Cookies & Oreo Clickers", price: 5.00, category: "fidgets", images: ["051bfb81-ea6b-4c7f-a8e5-2b9d0bf1d23f.JPG"], best: true },
+  { id: "cookie-oreo-clickers", name: "Cookies & Oreo Clickers", price: 5.00, category: "fidgets", images: ["051bfb81-ea6b-4c7f-a8e5-2b9d0bf1d23f.JPG"] },
   { id: "fake-iphone", name: "Fake iPhone", price: 7.00, category: "gifts", images: ["Iphone.jpeg"] },
   { id: "keychain-3-custom", name: "Custom Name Keychain", price: 5.00, priceFrom: true, nameTiers: [[4,5],[7,6],[10,7]], category: "keychains", images: ["3doller.jpeg"], personalize: true, nameMax: 10, note: "$5 for 1–4 letters · $6 for 5–7 · $7 for 8–10" },
   { id: "vanity-organizer", name: "Vanity Organizer", price: 10.00, category: "jewelry", images: ["IMG_5659.jpeg"], size: "5.5 inches wide" },
   { id: "spilling-drink", name: "Spilling Drink", price: 12.00, category: "gifts", images: ["Spilling.jpeg"], size: "Height 8 inches, plate diameter 5 inches" },
-  { id: "long-dragon", name: "50\" Long Dragon", price: 30.00, category: "fidgets", images: ["dragon.jpeg"], size: "50 inches long", best: true },
+  { id: "long-dragon", name: "50\" Long Dragon", price: 30.00, category: "fidgets", images: ["dragon.jpeg"], size: "50 inches long" },
   { id: "nurse-pen-holder", name: "Nurse Pen Holder", price: 7.00, category: "desk", images: ["nurse1.jpeg"] },
   { id: "polo-pen-holder", name: "Polo T-Shirt Pen Holder", price: 7.00, category: "desk", images: ["Coller.jpeg"] },
   { id: "shoe-pencil-holder", name: "Shoe Pencil Holder", price: 10.00, category: "desk", images: ["IMG_5604.jpeg"], size: "Length 6 inches, height 3 inches", personalize: true, nameOptional: true, nameAdd: 2, nameMax: 10, note: "$10 plain · $12 with a name" },
@@ -237,7 +238,7 @@ const PRODUCTS = [
   { id: "vanity-tray", name: "Vanity Tray", price: 6.00, category: "jewelry", images: ["IMG_5343 2.JPG"] },
   { id: "heart-pencil-holder", name: "Heart Pencil Holder", price: 6.00, category: "desk", images: ["IMG_5144.JPG"] },
   { id: "jewelry-stand-no-tray", name: "Jewelry Stand (No Tray)", price: 8.00, category: "jewelry", images: ["jewellery-stand.jpeg"], size: "Height 7 inches" },
-  { id: "jewelry-stand-with-tray", name: "Jewelry Stand (With Tray)", price: 10.00, category: "jewelry", images: ["IMG_5136.JPG"], size: "Height 7 inches, base plate diameter 5.5 inches", best: true },
+  { id: "jewelry-stand-with-tray", name: "Jewelry Stand (With Tray)", price: 10.00, category: "jewelry", images: ["IMG_5136.JPG"], size: "Height 7 inches, base plate diameter 5.5 inches" },
   { id: "qtip-travel-case", name: "Q-tip Travel Case", price: 3.00, category: "desk", images: ["IMG_5345.JPG"] },
   { id: "airpod-case", name: "AirPod Case", price: 5.00, category: "jewelry", personalize: true, nameFree: true, nameMax: 30, nameLabel: "Which AirPods model?", namePlaceholder: "e.g. AirPods Pro 2, AirPods 3", images: ["IMG_5150 2.JPG"] },
   { id: "toad-pencil-holder", name: "Toad Pencil Holder", price: 6.50, category: "desk", images: ["toad-pencil-holder.jpeg"], size: "Height 3.5 inches, width 3 inches" },
@@ -461,7 +462,7 @@ function renderGrid(){
   const filtered = PRODUCTS.filter(p => {
     const inCategory =
       state.category === "all" ||
-      (state.category === "bestsellers" ? p.best : state.category === "new" ? p.isNew : state.category === "personalized" ? (p.personalize && !p.nameFree) : p.category === state.category);
+      (state.category === "bestsellers" ? BEST_ROW.includes(p.id) : state.category === "new" ? p.isNew : state.category === "personalized" ? (p.personalize && !p.nameFree) : p.category === state.category);
     const inBudget = budget.id === "any" || (p.price !== null && p.price >= budget.min && p.price <= budget.max);
     return inCategory && inBudget && (!q || p.name.toLowerCase().includes(q));
   }).sort((a, b) => featuredRank(a) - featuredRank(b));
