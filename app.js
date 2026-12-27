@@ -24,6 +24,7 @@ const CATEGORIES = [
   { id: "all", label: "All" },
   { id: "bestsellers", label: "Best sellers" },
   { id: "new", label: "New" },
+  { id: "personalized", label: "Personalized" },
   { id: "fidgets", label: "Fidgets and toys" },
   { id: "desk", label: "Desk and school" },
   { id: "jewelry", label: "Jewelry and accessories" },
@@ -34,16 +35,29 @@ const CATEGORIES = [
 
 /* Price buttons above the grid. A print shows when its price is
    between min and max. Custom orders have no price, so they only
-   show under "Everything". */
+   show under "No limit". */
 const BUDGETS = [
-  { id: "any", label: "Everything" },
+  { id: "any", label: "No limit" },
   { id: "low", label: "$5 or less", min: 0, max: 5 },
   { id: "mid", label: "$6 to $10", min: 5.01, max: 10 },
   { id: "high", label: "$12 and up", min: 10.01, max: Infinity },
 ];
 
+/* The best sellers row near the top of the page (six look best). */
+const BEST_ROW = ["name-clicker", "macaron-clicker", "long-dragon", "cookie-oreo-clickers", "expandable-sword", "jewelry-stand-with-tray"];
+
 /* These prints come first in the grid, in this order. The rest follow. */
-const FEATURED = ["mushroom-keychain", "pancake-clickers", "puffer-jacket-holder", "long-dragon", "name-clicker", "ice-cream-cone", "jewelry-stand-with-tray", "dragon-egg"];
+const FEATURED = ["mushroom-keychain", "pancake-clickers", "puffer-jacket-holder", "long-dragon", "name-clicker", "ice-cream-sword", "jewelry-stand-with-tray", "dragon-egg"];
+
+/* Real customer reviews. The section stays hidden while this list is empty.
+   Only add words a customer really wrote, and get a parent's OK before
+   using a child's name. Example:
+     { text: "My name clicker is so fun!", by: "Sam's mom", item: "Name Clicker" }, */
+const REVIEWS = [
+];
+
+/* Kinds of prints that show the small parts warning in their pop-up. */
+const SMALL_PARTS = new Set(["fidgets", "keychains", "gifts"]);
 
 /* Short line under a print's name. Without one here, the card uses the print's note or size. */
 const BLURBS = {
@@ -53,8 +67,41 @@ const BLURBS = {
   "long-dragon": "50 inches long",
   "name-clicker": "One button for every letter",
   "ice-cream-cone": "Never melts",
+  "hot-dog": "Never gets cold",
+  "fried-egg": "Sunny side up",
+  "game-controller-keychain": "On a bead chain",
+  "waffle-keychain": "On a bead chain",
+  "butter-keychain": "On a bead chain",
   "jewelry-stand-with-tray": "7 inches tall, with tray",
-  "dragon-egg": "Pick any color",
+  "dragon-egg": "Swirly, patterned and shiny",
+  "crayon-lipbalm-holder": "Holds a lip balm, looks like a crayon",
+  "macaron-clicker": "A little macaron that clicks",
+  "icecream-lipbalm-holder": "Holds a lip balm, looks like a cone",
+  "expandable-sword": "Extends into a long sword",
+  "minecraft-clickers": "Blocky characters that click",
+  "dumpling-clickers": "Smiley dumplings that click",
+  "cookie-oreo-clickers": "Cookies that click",
+  "fake-iphone": "A pretend phone for playtime",
+  "nurse-pen-holder": "Tiny scrubs that hold your pens",
+  "polo-pen-holder": "A tiny shirt that holds your pens",
+  "dna-pencil-holder": "Pencils rest in a double helix",
+  "pi-pencil-holder": "Holds pencils for math fans",
+  "jewelry-stand": "Hang necklaces, with a tray below",
+  "world-map-pencil-holder": "Holds pencils inside a world map",
+  "zipper-bookmark": "Looks like a zipper in your book",
+  "vanity-tray": "Keeps small things in one place",
+  "heart-pencil-holder": "Holds pencils, covered in hearts",
+  "qtip-travel-case": "Keeps cotton swabs clean in your bag",
+  "fidget-toy": "Small, medium or large",
+  "cute-dog": "A puppy for your desk",
+  "gift-card-holder": "Looks like a wrapped present",
+  "whack-a-mole": "Comes with its own hammer",
+  "munchables-tray": "Smiley snack pieces in a tray",
+  "puzzle-fidget-ball": "A ball that clicks",
+  "spiral-wave-sculpture": "Twisty ridges for your shelf",
+  "spiral-cone": "A cone wrapped in spirals",
+  "shoe-pencil-holder": "6 inches long, add a name for $2",
+  "vanity-organizer": "5.5 inches wide, for brushes and pens",
   "keychain-3-custom": "Up to 10 letters",
   "airpod-case": "Tell us your model",
 };
@@ -126,15 +173,19 @@ function swatchStyle(c){
 }
 
 /* ============================================================
-   Name clicker pricing (from the Clicker Station price sheet):
-   2 = $5, 3 = $6, 4 = $8, 5 = $9, 6 = $11, 7 = $13, 8 = $15, 9 = $18, 10 = $20. The name has
-   one letter per clicker, so a 5-letter name is 5 clickers = $9.
+   Name clicker pricing: 2 clickers are $5, and every clicker you
+   add is $2 more (3 = $7, 4 = $9 ... 10 = $21). Each letter is one
+   clicker, and so is each custom character.
    ============================================================ */
-const CLICKER_BASE = 5.00;   // price for the minimum (2-clicker) name clicker
-const CLICKER_STEP = 1.00;   // added for each extra clicker
+const CLICKER_BASE = 5.00;   // price for the smallest (2-clicker) name clicker
+const CLICKER_STEP = 2.00;   // added for each extra clicker
 const CLICKER_MIN = 2;
 const CLICKER_MAX = 10;
-const CLICKER_PRICES = { 2:5, 3:6, 4:8, 5:9, 6:11, 7:13, 8:15, 9:18, 10:20 };
+
+/* Keycap and letter colors in the name clicker drop-downs. */
+const KEYCAP_COLORS = ["White", "Black", "Red", "Light Blue", "Dark Blue", "Green", "Yellow", "Orange", "Pink", "Purple", "Magenta", "Brown", "Beige", "Gray"];
+const MIXED = "Mixed colors";
+const MIXED_HEXES = ["#E3008C", "#1F3A93", "#E63946", "#3FA34D", "#9B5DE5", "#232323"];
 
 /* Clicker Station options (every clicker product): click sound + keychain. Woven keychain is +$1. */
 const STATION_IDS = new Set(["macaron-clicker","name-clicker","minecraft-clickers","dumpling-clickers","pancake-clickers","cookie-oreo-clickers"]);
@@ -148,7 +199,7 @@ const isPick = p => !!p && PICK_IDS.has(p.id);
 const isStation = p => !!p && STATION_IDS.has(p.id);
 let activeOpts = {};
 const keychainAdd = n => { const k = KEYCHAINS.find(x => x.n === n); return k ? k.add : 0; };
-function clickerPrice(n){ const k = Math.min(CLICKER_MAX, Math.max(CLICKER_MIN, n)); return CLICKER_PRICES[k]; }
+function clickerPrice(n){ return CLICKER_BASE + CLICKER_STEP * (Math.min(CLICKER_MAX, Math.max(CLICKER_MIN, n)) - CLICKER_MIN); }
 
 /* ============================================================
    Products
@@ -263,6 +314,7 @@ function sameLine(a, b){
     && a.color === b.color
     && (a.personalName || "") === (b.personalName || "")
     && (a.clickers || 0) === (b.clickers || 0)
+    && ["keycap", "letter", "charBefore", "charAfter"].every(k => (a[k] || "") === (b[k] || ""))
     && (a.sound || "") === (b.sound || "")
     && (a.keychain || "") === (b.keychain || "")
     && JSON.stringify(a.opts || {}) === JSON.stringify(b.opts || {})
@@ -333,12 +385,18 @@ function cartCount(){ return cart.reduce((sum, line) => sum + line.qty, 0); }
 function lineOptions(line){
   const p = byId(line.productId);
   const fixed = isFixedColor(p);
-  const bits = fixed ? [] : [line.color];
+  const bits = fixed ? [] : [(p && p.nameClicker ? "Case: " : "") + line.color];
   if (!fixed && colorSurcharge(line.color) > 0) bits.push("+" + money(colorSurcharge(line.color)));
-  if (p && p.nameClicker) bits.push(`${line.clickers} letter click${line.clickers === 1 ? "" : "s"}`);
+  if (p && p.nameClicker) {
+    if (line.keycap) bits.push("Keycaps: " + line.keycap);
+    if (line.letter) bits.push("Letters: " + line.letter);
+    bits.push(line.clickers + " clickers");
+    if (line.charBefore) bits.push("Before the name: " + line.charBefore);
+    if (line.charAfter) bits.push("After the name: " + line.charAfter);
+  }
   if (isStation(p) && line.sound) bits.push(`Sound: ${line.sound}`);
   if (isStation(p) && line.keychain) bits.push(`Keychain: ${line.keychain}` + (keychainAdd(line.keychain) ? ` +${money(keychainAdd(line.keychain))}` : ""));
-  if (p && p.opts) for (const g of p.opts){ const v = (line.opts || {})[g.key] || g.choices[0].n; bits.push(`${g.label.replace(/\?$/, "")}: ${v}`); }
+  if (p && p.opts) for (const g of p.opts){ const v = (line.opts || {})[g.key] || g.choices[0].n; bits.push(`${g.label.replace(/\?$/, "").replace(/^Pick a size$/, "Size")}: ${v}`); }
   if (line.personalName) bits.push(p && p.nameFree ? `${p.nameLabel.replace(/\?$/, "")}: ${line.personalName}` : `Name: “${line.personalName}”`);
   return bits.join(" · ");
 }
@@ -347,7 +405,7 @@ function lineOptions(line){
    Rendering: product cards
    ============================================================ */
 function cardBlurb(p){
-  return BLURBS[p.id] || p.note || p.size || (p.personalize ? "Add a name" : isStation(p) ? "Pick your click sound" : isFixedColor(p) ? "" : "Pick any color");
+  return BLURBS[p.id] || p.note || p.size || "";
 }
 function productCardHTML(p){
   const custom = p.id === "custom-order";
@@ -403,7 +461,7 @@ function renderGrid(){
   const filtered = PRODUCTS.filter(p => {
     const inCategory =
       state.category === "all" ||
-      (state.category === "bestsellers" ? p.best : state.category === "new" ? p.isNew : p.category === state.category);
+      (state.category === "bestsellers" ? p.best : state.category === "new" ? p.isNew : state.category === "personalized" ? (p.personalize && !p.nameFree) : p.category === state.category);
     const inBudget = budget.id === "any" || (p.price !== null && p.price >= budget.min && p.price <= budget.max);
     return inCategory && inBudget && (!q || p.name.toLowerCase().includes(q));
   }).sort((a, b) => featuredRank(a) - featuredRank(b));
@@ -423,6 +481,10 @@ let activeQty = 1;
 let activeImageIndex = 0;
 let activeName = "";
 let activeClickers = CLICKER_MIN;
+let activeKeycap = "White";
+let activeLetter = "Black";
+let activeBefore = "";
+let activeAfter = "";
 let activeNote = "";
 let activeSound = SOUNDS[0];
 let activeKeychain = KEYCHAINS[0].n;
@@ -437,15 +499,16 @@ function openProductModal(id){
   }
 
   activeProduct = p;
-  activeColor = DEFAULT_COLOR;
+  activeColor = isFixedColor(p) ? DEFAULT_COLOR : "";   // shoppers pick everything themselves
   activeQty = 1;
   activeImageIndex = 0;
   activeName = "";
   activeClickers = CLICKER_MIN;
+  activeKeycap = ""; activeLetter = ""; activeBefore = ""; activeAfter = "";
   activeNote = "";
-  activeSound = SOUNDS[0];
-  activeKeychain = KEYCHAINS[0].n;
-  activeOpts = {}; (p.opts || []).forEach(g => activeOpts[g.key] = g.choices[0].n);
+  activeSound = "";
+  activeKeychain = "";
+  activeOpts = {};
 
   document.getElementById("modalCategory").textContent =
     CATEGORIES.find(c => c.id === p.category)?.label.replace(/^\p{Emoji}\s*/u, "") || "";
@@ -455,10 +518,13 @@ function openProductModal(id){
   if (p.size){ sizeEl.hidden = false; sizeEl.textContent = p.size; }
   else { sizeEl.hidden = true; }
 
+  document.getElementById("modalSafety").hidden = !SMALL_PARTS.has(p.category);
   renderGallery();
   renderColorSwatches();
   { const cp = document.querySelector(".color-picker"); if (cp) cp.hidden = isFixedColor(p); }
+  document.querySelector(".color-picker .picker-label").textContent = p.nameClicker ? "Choose your case color" : "Choose your color";
   renderPersonalize();
+  renderCaps();
   renderStation();
   document.getElementById("itemNote").value = "";
   document.getElementById("qtyValue").textContent = activeQty;
@@ -500,7 +566,9 @@ function renderGallery(){
 /* ---------- colors ---------- */
 function renderColorSwatches(){
   const wrap = document.getElementById("colorSwatches");
-  wrap.innerHTML = COLOR_GROUPS.map(g => `
+  // The name clicker case comes in single colors only.
+  const groups = COLOR_GROUPS.filter(g => !(activeProduct && activeProduct.nameClicker && g.id === "multi"));
+  wrap.innerHTML = groups.map(g => `
     <div class="color-group">
       <p class="color-group-label">${g.label}${g.surcharge ? ` <span class="surcharge-tag">+${money(g.surcharge)}</span>` : ""}</p>
       <div class="swatch-row">
@@ -513,11 +581,11 @@ function renderColorSwatches(){
 
   const sur = colorSurcharge(activeColor);
   document.getElementById("selectedColorName").textContent =
-    activeColor + (sur ? ` (+${money(sur)})` : "");
+    activeColor ? activeColor + (sur ? ` (+${money(sur)})` : "") : "nothing yet";
 }
 
 function setPreviewTint(){
-  const c = colorInfo(activeColor);
+  const c = activeColor && colorInfo(activeColor);
   const preview = document.getElementById("modalPreview");
   preview.style.background = (c && !isFixedColor(activeProduct)) ? c.hexes[0] + "26" : "";
 }
@@ -555,20 +623,21 @@ function renderPersonalize(){
 function updateNameHint(){
   const p = activeProduct;
   if (!p || !p.personalize) return;
-  const hint = document.getElementById("nameHint");
+  const hint = document.getElementById("nameHint"), input = document.getElementById("nameInput");
   const limit = nameLimit(p);
 
   if (p.nameClicker){
-    const need = activeClickers;
-    const have = activeName.length;
-    if (have === 0){
-      hint.textContent = `Type a name with up to ${CLICKER_MAX} letters — you get one clicker per letter.`;
+    const have = clickersNeeded(), extra = have - activeName.length;
+    const made = `${activeName.length} letter${activeName.length === 1 ? "" : "s"}${extra ? ` + ${extra} character${extra === 1 ? "" : "s"}` : ""}`;
+    input.maxLength = CLICKER_MAX - extra;
+    if (!activeName.length){
+      hint.textContent = `Type a name with up to ${CLICKER_MAX - extra} letters. You get one clicker per letter.`;
       hint.className = "name-hint";
-    } else if (have !== need){
-      hint.textContent = `“${activeName}” has ${have} letter${have === 1 ? "" : "s"} but you picked ${need} clicker${need === 1 ? "" : "s"}. Make them match.`;
+    } else if (have !== activeClickers){
+      hint.textContent = have > CLICKER_MAX ? `That’s ${have} clickers. The most is ${CLICKER_MAX}.` : `${made} fills ${have} of your ${activeClickers} clickers. Make them match.`;
       hint.className = "name-hint warn";
     } else {
-      hint.textContent = `${need} letter${need === 1 ? "" : "s"}, ${need} clicker${need === 1 ? "" : "s"} — that works.`;
+      hint.textContent = `${made} = ${have} clickers. That works.`;
       hint.className = "name-hint ok";
     }
   } else if (p.nameFree){
@@ -583,22 +652,69 @@ function updateNameHint(){
   }
 }
 
-// Clicker count follows the name length, so the price always matches the letters.
+// Every letter and every custom character is one clicker.
+function clickersNeeded(){ return activeName.length + (activeBefore ? 1 : 0) + (activeAfter ? 1 : 0); }
+
+// Clicker count follows the name, so the price always matches what was typed.
 function syncClickersToName(){
   if (!activeProduct || !activeProduct.nameClicker) return;
-  if (activeName.length >= CLICKER_MIN && activeName.length <= CLICKER_MAX){
-    activeClickers = activeName.length;
+  const n = clickersNeeded();
+  if (n >= CLICKER_MIN && n <= CLICKER_MAX){
+    activeClickers = n;
     document.getElementById("clickerValue").textContent = activeClickers;
   }
 }
+
+/* ---------- keycaps, letters and the little preview ---------- */
+function renderCaps(){
+  const on = !!activeProduct.nameClicker;
+  document.getElementById("capBlock").hidden = !on;
+  document.getElementById("capPreview").hidden = !on;
+  if (!on) return;
+  const opts = (list, val) => `<option value="" disabled${val ? "" : " selected"}>Pick one</option>` + list.map(c => `<option${c === val ? " selected" : ""}>${c}</option>`).join("");
+  document.getElementById("keycapSelect").innerHTML = opts(KEYCAP_COLORS, activeKeycap);
+  document.getElementById("letterSelect").innerHTML = opts([...KEYCAP_COLORS, MIXED], activeLetter);
+  renderPreview();
+}
+function renderPreview(){
+  if (!activeProduct || !activeProduct.nameClicker) return;
+  const box = document.getElementById("capPreview");
+  const icon = n => (CUSTOM_CHARS.find(c => c.n === n) || {}).e;
+  const keys = [];
+  if (activeBefore) keys.push(icon(activeBefore));
+  keys.push(...(activeName ? activeName.toUpperCase().split("") : ["?", "?"]));
+  if (activeAfter) keys.push(icon(activeAfter));
+  const cap = activeKeycap ? colorInfo(activeKeycap).hexes[0] : "#FFFFFF";
+  box.style.background = activeColor ? colorInfo(activeColor).hexes[0] : "#D5DED9";
+  box.style.setProperty("--n", Math.max(keys.length, 5));
+  box.setAttribute("aria-label", `Preview: ${activeName || "no name yet"}, ${activeColor || "no"} case color, ${activeKeycap || "no"} keycap color, ${activeLetter || "no"} letter color`);
+  box.innerHTML = keys.map((k, i) => `<span style="background:${cap};color:${activeLetter === MIXED ? MIXED_HEXES[i % MIXED_HEXES.length] : activeLetter ? colorInfo(activeLetter).hexes[0] : "#5C6C64"}">${esc(k)}</span>`).join("");
+}
+document.getElementById("keycapSelect").addEventListener("change", (e) => { activeKeycap = e.target.value; updateModalPrice(); });
+document.getElementById("letterSelect").addEventListener("change", (e) => { activeLetter = e.target.value; updateModalPrice(); });
+document.addEventListener("change", (e) => {
+  if (e.target.id === "charBefore") activeBefore = e.target.value;
+  else if (e.target.id === "charAfter") activeAfter = e.target.value;
+  else return;
+  document.getElementById("sportNote").hidden = ![activeBefore, activeAfter].includes("Sports");
+  syncClickersToName();
+  updateNameHint();
+  updateModalPrice();
+});
 
 const CUSTOM_CHARS = [{ n: "Fire", e: "🔥" }, { n: "Flower", e: "🌸" }, { n: "Heart", e: "❤️" }, { n: "Paw", e: "🐾" }, { n: "Cat", e: "🐱" }, { n: "Sports", e: "⚽" }, { n: "Apple", e: "🍎" }, { n: "Strawberry", e: "🍓" }, { n: "Star", e: "⭐" }, { n: "Music", e: "🎵" }, { n: "Airplane", e: "✈️" }, { n: "Bike", e: "🚲" }, { n: "Coffee", e: "☕" }, { n: "Candy", e: "🍬" }];
 function renderStation(){
   const box = document.getElementById("stationBlock");
   const note = document.getElementById("itemNote"), cc = document.getElementById("customCharBlock");
-  if (note) note.placeholder = isPick(activeProduct) ? "e.g. the blue bear in the top row" : (activeProduct && activeProduct.nameClicker) ? "e.g. heart on the 2nd clicker, fire on the last one" : isStation(activeProduct) ? "e.g. the colors you want, or it's a gift" : "e.g. make the eyes black, or it's a birthday gift";
+  if (note) note.placeholder = isPick(activeProduct) ? "e.g. the blue bear in the top row" : (activeProduct && activeProduct.nameClicker) ? "e.g. make the A purple, or it's a birthday gift" : isStation(activeProduct) ? "e.g. the colors you want, or it's a gift" : "e.g. make the eyes black, or it's a birthday gift";
   if (cc && isPick(activeProduct)){ cc.hidden = false; cc.innerHTML = `<strong>Pick one from the image.</strong> Look at the photo, choose the keychain you want, and tell us which one in the notes below (for example: “the blue bear in the top row”).`; }
-  else if (cc){ const nc = !!(activeProduct && activeProduct.nameClicker); cc.hidden = !nc; if (!nc) cc.innerHTML = ""; else cc.innerHTML = `<div><strong>Want a custom character?</strong> Write it in the notes below and tell us <strong>which place</strong> to put it (for example: “heart on the 2nd clicker”). Tap a character to add it to your notes, then fill in the place (and for sports, which sport).</div><div class="char-grid">${CUSTOM_CHARS.map(c => `<button type="button" class="char-chip" data-char="${c.n}"><span class="char-ico">${c.e}</span><span>${c.n}</span></button>`).join("")}</div>`; }
+  else if (cc){ const nc = !!(activeProduct && activeProduct.nameClicker); cc.hidden = !nc; if (!nc) cc.innerHTML = ""; else {
+    const list = v => `<option value="">None</option>` + CUSTOM_CHARS.map(c => `<option value="${c.n}"${c.n === v ? " selected" : ""}>${c.e} ${c.n}</option>`).join("");
+    cc.innerHTML = `<strong>Add a custom character</strong><p>Each one is an extra clicker, so it adds $${CLICKER_STEP}.</p>
+      <div class="two"><div><label class="picker-label" for="charBefore">Before the name</label><select class="name-input" id="charBefore">${list(activeBefore)}</select></div>
+      <div><label class="picker-label" for="charAfter">After the name</label><select class="name-input" id="charAfter">${list(activeAfter)}</select></div></div>
+      <p id="sportNote"${[activeBefore, activeAfter].includes("Sports") ? "" : " hidden"}>Tell us which sport in the notes below.</p>`;
+  } }
   if (!box) return;
   if (!isStation(activeProduct) && !(activeProduct && activeProduct.opts)){ box.hidden = true; box.innerHTML = ""; return; }
   box.hidden = false;
@@ -610,14 +726,6 @@ function renderStation(){
     `<p class="picker-label">Pick your keychain</p><div class="opt-chips">${KEYCHAINS.map(k => chip("keychain", k.n, k.n + (k.add ? ` +${money(k.add)}` : ""), k.n === activeKeychain)).join("")}</div>`;
 }
 document.addEventListener("click", (e) => {
-  const ch = e.target.closest(".char-chip");
-  if (ch && activeProduct){
-    const ta = document.getElementById("itemNote");
-    ta.value = (ta.value.trim() ? ta.value.trim() + ", " : "") + ch.dataset.char.toLowerCase() + " on clicker #";
-    activeNote = ta.value; ta.focus();
-    if (isPick(activeProduct)) updateModalPrice();
-    return;
-  }
   const b = e.target.closest(".opt-chip");
   if (!b || !activeProduct) return;
   if (b.dataset.grp.startsWith("opt:")) activeOpts[b.dataset.grp.slice(4)] = b.dataset.val; else if (b.dataset.grp === "sound") activeSound = b.dataset.val; else activeKeychain = b.dataset.val;
@@ -632,7 +740,7 @@ function updateModalPrice(){
   const sur = colorSurcharge(activeColor);
 
   let breakdown = "";
-  if (p.nameClicker) breakdown = `${activeClickers} letter click${activeClickers === 1 ? "" : "s"}`;
+  if (p.nameClicker) { breakdown = activeClickers + " clickers"; renderPreview(); }
   if (isStation(p) && keychainAdd(activeKeychain)) breakdown += (breakdown ? " · " : "") + `${activeKeychain.toLowerCase()} keychain +${money(keychainAdd(activeKeychain))}`;
   if (sur) breakdown += (breakdown ? " · " : "") + `${colorInfo(activeColor).groupLabel.toLowerCase()} +${money(sur)}`;
 
@@ -644,6 +752,11 @@ function updateModalPrice(){
   const check = validate();
   btn.disabled = !check.ok;
   btn.textContent = check.message;
+  // "You picked" list, only once everything is chosen
+  const picked = document.getElementById("youPicked");
+  const chosen = check.ok ? lineOptions({ productId: p.id, color: activeColor, keycap: activeKeycap, letter: activeLetter, clickers: activeClickers, charBefore: activeBefore, charAfter: activeAfter, sound: activeSound, keychain: activeKeychain, opts: activeOpts, personalName: p.personalize ? activeName.trim() : "" }) : "";
+  picked.hidden = !chosen;
+  if (chosen) picked.innerHTML = "<strong>You picked:</strong> " + esc(chosen);
 }
 
 function validate(){
@@ -654,8 +767,16 @@ function validate(){
     return { ok: false, message: p.nameFree ? "Tell us your model first" : "Type a name first" };
   if (isPick(p) && activeNote.trim().length === 0)
     return { ok: false, message: "Tell us which one in the notes" };
-  if (p.nameClicker && activeName.trim().length !== activeClickers)
+  if (p.nameClicker && clickersNeeded() !== activeClickers)
     return { ok: false, message: "Letters must match clickers" };
+  if (!activeColor) return { ok: false, message: p.nameClicker ? "Pick a case color" : "Pick a color" };
+  if (p.nameClicker && !activeKeycap) return { ok: false, message: "Pick a keycap color" };
+  if (p.nameClicker && !activeLetter) return { ok: false, message: "Pick a letter color" };
+  for (const g of p.opts || []) if (!activeOpts[g.key]) return { ok: false, message: g.key === "size" ? "Pick a size" : "Pick an option: " + g.label.replace(/\?$/, "").toLowerCase() };
+  if (isStation(p) && !activeSound) return { ok: false, message: "Pick a click sound" };
+  if (isStation(p) && !activeKeychain) return { ok: false, message: "Pick a keychain" };
+  if (p.nameClicker && activeKeycap === activeLetter)
+    return { ok: false, message: "Letters and keycaps need different colors" };
   return { ok: true, message: "Add to cart" };
 }
 
@@ -684,7 +805,7 @@ document.addEventListener("click", (e) => {
 });
 
 document.getElementById("nameInput").addEventListener("input", (e) => {
-  activeName = e.target.value.replace(/\s+/g, " ").trimStart();
+  activeName = e.target.value.replace(/\s+/g, activeProduct && activeProduct.nameClicker ? "" : " ").trimStart();
   e.target.value = activeName;
   syncClickersToName();
   updateNameHint();
@@ -729,6 +850,7 @@ document.getElementById("addToCartBtn").addEventListener("click", () => {
     note: activeNote.trim(),
     personalName: activeProduct.personalize ? activeName.trim() : "",
     clickers: activeProduct.nameClicker ? activeClickers : 0,
+    ...(activeProduct.nameClicker ? { keycap: activeKeycap, letter: activeLetter, charBefore: activeBefore, charAfter: activeAfter } : {}),
     sound: isStation(activeProduct) ? activeSound : "",
     keychain: isStation(activeProduct) ? activeKeychain : "",
     opts: activeProduct.opts ? { ...activeOpts } : undefined,
@@ -1148,6 +1270,96 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 });
 
 /* ============================================================
+   Missing photos: show a friendly note instead of a broken picture
+   ============================================================ */
+document.addEventListener("error", (e) => {
+  const img = e.target;
+  if (!(img instanceof HTMLImageElement)) return;
+  const box = img.closest(".card-media, .modal-preview");
+  if (box) box.classList.add("no-photo");
+  const thumb = img.closest(".thumb");
+  if (thumb) thumb.hidden = true;
+}, true);
+document.addEventListener("load", (e) => {
+  if (e.target.id === "modalImage") e.target.closest(".modal-preview").classList.remove("no-photo");
+}, true);
+
+/* ============================================================
+   Photos that appear once their files are in the images folder:
+     in-use-1.jpg to in-use-3.jpg   customer or "in a hand" photos
+     color-card.jpg                 the same print in every color
+   ============================================================ */
+(function(){
+  const probe = file => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i.src); i.onerror = no; i.src = "images/" + file; });
+  Promise.allSettled([1, 2, 3].map(n => probe("in-use-" + n + ".jpg"))).then(r => {
+    const got = r.filter(x => x.status === "fulfilled").map(x => x.value);
+    if (!got.length) return;
+    document.getElementById("inUse").innerHTML = got.map(src => `<img src="${src}" alt="A Little Bot print being used" loading="lazy">`).join("");
+    document.getElementById("inUse").hidden = false;
+    document.getElementById("reviews").hidden = false;
+  });
+  probe("color-card.jpg").then(src => {
+    document.getElementById("colorCardImg").src = src;
+    document.getElementById("colorCard").hidden = false;
+  }).catch(() => {});
+})();
+
+/* settings.js: order time and Instagram */
+if (typeof READY_TIME === "string" && READY_TIME.trim()){
+  document.getElementById("readyBar").textContent = " · Ready in " + READY_TIME.trim();
+  document.getElementById("readyFaq").textContent = "Most orders are ready in " + READY_TIME.trim() + ".";
+}
+if (typeof INSTAGRAM_URL === "string" && /^https:\/\/(www\.)?instagram\.com\//.test(INSTAGRAM_URL)){
+  document.querySelectorAll("[data-instagram]").forEach(el => { el.href = INSTAGRAM_URL; el.hidden = false; });
+  document.querySelectorAll("[data-instagram-label]").forEach(el => { el.hidden = false; });
+}
+
+if (REVIEWS.length){
+  document.getElementById("reviewGrid").innerHTML = REVIEWS.map(r =>
+    `<figure class="review"><blockquote>${esc(r.text)}</blockquote><figcaption><strong>${esc(r.by)}</strong>${r.item ? "<br>" + esc(r.item) : ""}</figcaption></figure>`).join("");
+  document.getElementById("reviewGrid").hidden = false;
+  document.getElementById("reviews").hidden = false;
+}
+
+/* ============================================================
+   Contact us: fills in an email in the visitor's own email app
+   ============================================================ */
+(function(){
+  const $ = id => document.getElementById(id);
+  const topic = $("cTopic");
+  const sync = () => {
+    $("cOrderBox").hidden = topic.value !== "order";
+    $("cPartyBox").hidden = !["party", "table"].includes(topic.value);
+  };
+  topic.addEventListener("change", sync);
+  document.querySelectorAll("[data-topic]").forEach(b => b.addEventListener("click", () => { topic.value = b.dataset.topic; sync(); }));
+  sync();
+
+  $("contactForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const msg = $("cMsg").value.trim();
+    $("cError").hidden = !!msg;
+    if (!msg){ $("cError").textContent = "Please write a message first."; $("cMsg").focus(); return; }
+    const label = topic.options[topic.selectedIndex].text;
+    const lines = [msg, ""];
+    if (topic.value === "order" && $("cOrder").value.trim()) lines.push("Order number: " + $("cOrder").value.trim());
+    if (!$("cPartyBox").hidden){
+      if ($("cQty").value.trim()) lines.push("How many: " + $("cQty").value.trim());
+      if ($("cDate").value) lines.push("Date needed: " + $("cDate").value);
+    }
+    const a = document.createElement("a");
+    a.href = "mailto:" + SEND_ORDER_EMAIL + "?subject=" + encodeURIComponent(label + " (website)") + "&body=" + encodeURIComponent(lines.join("\r\n").trim());
+    a.click();
+    $("cHelp").textContent = "Your email app should be open. Nothing happened? Email " + SEND_ORDER_EMAIL + " instead.";
+  });
+
+  $("copyEmail").addEventListener("click", async () => {
+    try{ await navigator.clipboard.writeText(SEND_ORDER_EMAIL); toast("Email address copied"); }
+    catch(e){ toast(SEND_ORDER_EMAIL); }
+  });
+})();
+
+/* ============================================================
    Init
    ============================================================ */
 // PayPal is switched off: remove its button and divider even if an older index.html is still live.
@@ -1156,5 +1368,6 @@ document.querySelectorAll(".checkout-note").forEach(el => { if (/paypal/i.test(e
 { const sb = document.getElementById("sendOrderBtn"); if (sb){ sb.classList.remove("btn-outline"); sb.classList.add("btn-primary"); sb.textContent = "Send Order"; } }
 document.getElementById("year").textContent = new Date().getFullYear();
 renderFilters();
+document.getElementById("bestRow").innerHTML = BEST_ROW.map(byId).filter(Boolean).map(productCardHTML).join("");
 renderGrid();
 renderCart();
