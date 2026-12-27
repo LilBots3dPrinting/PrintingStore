@@ -156,6 +156,22 @@ button{ cursor: pointer; }
 .review:nth-child(3n){ background: var(--tag-blue); }
 .review blockquote{ margin: 0 0 14px; font-size: 1.2rem; }
 
+/* ---------- Follow buttons in the top bar ---------- */
+.top-bar p{ flex: 1 1 280px; line-height: 1.35; }
+.top-social{ order: 3; display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.top-bar .top-social a{ width: 44px; height: 44px; margin: 4px 0; justify-content: center; border-radius: 10px; background: var(--yellow); color: var(--ink); }
+.top-bar .top-social a:hover{ background: #FFE27A; }
+
+@media (max-width: 1100px){
+  .top-social{ order: 0; }
+  .top-bar nav{ width: 100%; }
+}
+
+/* ---------- About video ---------- */
+.about-inner{ display: grid; grid-template-columns: 1fr 1fr; gap: 32px 56px; align-items: center; }
+.about-video{ position: relative; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: var(--ink); }
+.about-video iframe{ position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
 /* ---------- Best sellers, maker line, social ---------- */
 .best{ padding-bottom: 24px; }
 .best-head{ display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; margin-bottom: 22px; }
@@ -170,7 +186,6 @@ button{ cursor: pointer; }
 .maker-line{ font-weight: 700; }
 .maker-line a{ text-underline-offset: 4px; }
 .social-row{ display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
-.about .wrap > div:first-child{ max-width: 44em; }
 .color-card{ margin: 16px 0 0; }
 .color-card img{ width: 100%; border-radius: 10px; }
 .color-card figcaption{ font-size: .94rem; color: var(--ink-soft); margin-top: 6px; }
@@ -318,7 +333,11 @@ label.picker-label{ display: block; }
 @media (max-width: 760px){
   .section{ padding: 44px var(--pad); }
   .site-header{ padding: 8px var(--pad) 12px; }
-  .top-bar{ padding-top: 8px; font-size: 1rem; }
+  .top-bar{ padding-top: 8px; font-size: 1rem; gap: 0 12px; }
+  .top-bar p{ flex: 1; line-height: 1.35; }
+  .top-social{ order: 0; }
+  .top-social span{ display: none; }
+  .about-inner{ grid-template-columns: 1fr; }
   .top-bar nav{ width: 100%; justify-content: space-between; gap: 8px; font-size: .97rem; }
   .faq{ scroll-margin-top: 130px; }
   .two{ grid-template-columns: 1fr; }
