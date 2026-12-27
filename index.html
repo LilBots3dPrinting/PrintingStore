@@ -3,405 +3,64 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Shop 3D Prints | Little Bot Creations</title>
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
-<link rel="shortcut icon" href="favicon.ico">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="description" content="Little Bot Creations: fun, unique 3D prints made to order, in the color you pick. Shop clickers, name clickers, pencil holders, keychains, jewelry stands and more.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://littlebotcreations.com/">
-<meta property="og:title" content="Little Bot Creations: fun 3D prints, made for you">
-<meta property="og:description" content="Name clickers, fidgets, keychains and desk helpers, made to order in Bergen County, NJ.">
-<meta property="og:image" content="https://littlebotcreations.com/images/social-preview.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0A6B3C">
-<link rel="stylesheet" href="styles-v100.css">
+<title>Placeholder picture maker</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:18px/1.5 "Bricolage Grotesque",system-ui,sans-serif;color:#12291F;background:#EEF2F0;padding:24px 16px}
+main{max-width:820px;margin:0 auto;background:#fff;border-radius:20px;padding:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px;align-items:start}
+h1{margin:0 0 16px;font-size:32px;line-height:1.1}
+canvas{width:100%;height:auto;display:block;border-radius:16px}
+label,.label{display:block;font-weight:700;margin:16px 0 6px}
+input,button{font:inherit;color:inherit}
+input{width:100%;height:52px;border:2px solid #12291F;border-radius:10px;padding:0 14px}
+.colors{display:flex;gap:10px}
+.colors button{width:48px;height:48px;border:0;border-radius:10px;cursor:pointer;box-shadow:0 0 0 1px rgba(18,41,31,.3)}
+.colors [aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 6px #12291F}
+.go{width:100%;min-height:54px;margin-top:22px;border:0;border-radius:10px;background:#0A6B3C;color:#fff;font-weight:700;cursor:pointer}
+:focus-visible{outline:3px solid #0A6B3C;outline-offset:3px}
+</style>
 </head>
 <body>
-
-<a class="skip-link" href="#main">Skip to content</a>
-
-<!-- ===== Top bar ===== -->
-<div class="top-bar">
-  <p>Made to order in Bergen County, NJ<span id="readyBar"></span></p>
-  <div class="top-social">
-    <span>Follow us</span>
-    <a href="https://www.facebook.com/LittleBotCreationz/" target="_blank" rel="noopener" aria-label="Follow us on Facebook"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 22v-8.2h2.8l.5-3.5H14V8.1c0-1 .3-1.7 1.8-1.7h1.7V3.2C17.200 3.100 16.200 3 15.100 3c-2.700 0-4.600 1.700-4.600 4.700v2.600H7.500v3.500h3V22z"/></svg></a>
-    <a data-instagram target="_blank" rel="noopener" aria-label="Follow us on Instagram" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.300" cy="6.700" r="1.300" fill="currentColor" stroke="none"/></svg></a>
+<main>
+  <canvas id="pic" width="1200" height="1200" role="img" aria-label="Preview of the placeholder picture"></canvas>
+  <div>
+    <h1>Placeholder picture maker</h1>
+    <span class="label">Color</span>
+    <div class="colors" id="colors"></div>
+    <label for="words">Words</label>
+    <input id="words" value="Photo coming soon" maxlength="24">
+    <label for="name">File name</label>
+    <input id="name" value="icecream-cone-open.jpg" list="missing" autocomplete="off" spellcheck="false">
+    <datalist id="missing"><option>icecream-cone-open.jpg</option><option>icecream-cone-closed.jpg</option><option>icecream.JPG</option></datalist>
+    <button type="button" class="go" id="go">Download picture</button>
   </div>
-  <nav aria-label="Main">
-    <a href="#shop">Shop</a>
-    <a href="#parties">Parties</a>
-    <a href="#about">About us</a>
-    <a href="#questions">Questions</a>
-    <a href="#contact">Contact us</a>
-  </nav>
-</div>
-
-<!-- ===== Header ===== -->
-<header class="site-header" id="top">
-  <div class="header-inner">
-    <a class="logo" href="#top">Little Bot Creations</a>
-    <div class="search-wrap" role="search">
-      <label class="sr-only" for="searchInput">Search prints</label>
-      <input type="search" id="searchInput" placeholder="Search dragon, keychain, pencil holder" autocomplete="off">
-    </div>
-    <button id="cartToggle" class="cart-btn" aria-label="Open cart, 0 items">Cart (<span id="cartCount">0</span>)</button>
-  </div>
-</header>
-
-<main id="main">
-
-  <!-- ===== Hero ===== -->
-  <section class="hero">
-    <div class="wrap hero-inner">
-      <div class="hero-copy">
-        <h1>Fun stuff, 3D printed for you</h1>
-        <p>Name clickers, fidgets, keychains and desk helpers. Pick one, pick a color, and we print it.</p>
-        <div class="hero-actions">
-          <button type="button" class="btn btn-primary" data-open="name-clicker">Make a name clicker</button>
-          <a href="https://forms.gle/sfZcHqLcecstn6UR6" target="_blank" rel="noopener" class="btn btn-soft">Ask for a custom print</a>
-        </div>
-      </div>
-      <!-- The hanging tag. To feature a different print, change data-open (its id in app.js), the photo, name and price. -->
-      <div class="hang-row">
-        <button type="button" class="hang hang-pink" data-open="name-clicker">
-          <span class="hang-card"><img src="images/clickers-hero.jpg" alt="Five name clickers in red, blue, light blue and pink" width="998" height="608" decoding="async" fetchpriority="high"><span class="hang-label"><span>Name Clicker</span><span>From $5</span></span></span>
-        </button>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== Best sellers: change the list in app.js (BEST_ROW) ===== -->
-  <section class="section best" id="best-sellers">
-    <div class="wrap">
-      <div class="best-head"><h2>Best sellers</h2><a href="#shop">See all prints</a></div>
-      <div class="product-grid best-row" id="bestRow"></div>
-    </div>
-  </section>
-
-  <!-- ===== Customers: hidden until you add real reviews (REVIEWS in app.js)
-       or photos named in-use-1.jpg, in-use-2.jpg, in-use-3.jpg in the images folder ===== -->
-  <section class="section customers" id="reviews" hidden>
-    <div class="wrap">
-      <h2>From our customers</h2>
-      <div class="review-grid" id="reviewGrid" hidden></div>
-      <div class="in-use" id="inUse" hidden></div>
-    </div>
-  </section>
-
-  <!-- ===== Shop ===== -->
-  <section class="section" id="shop">
-    <div class="wrap">
-      <h2>How much do you want to spend?</h2>
-      <p class="section-note">Tap a price to see what fits.</p>
-      <div class="budget-row" id="budgetRow" role="group" aria-label="Filter by price"></div>
-      <div class="category-pills" id="categoryPills" role="group" aria-label="Filter by type"></div>
-      <p class="sr-only" id="resultCount" role="status"></p>
-      <div class="product-grid" id="productGrid"></div>
-      <div id="noResults" class="no-results" hidden>
-        <p>Nothing matches that. Try another word, or start over.</p>
-        <button type="button" class="btn btn-primary" id="resetFilters">Show everything</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== Parties and big orders ===== -->
-  <section class="section parties" id="parties">
-    <div class="wrap parties-inner">
-      <img src="images/clickers-hero.jpg" alt="Five name clickers in red, blue, light blue and pink" width="998" height="608" loading="lazy" decoding="async">
-      <div>
-        <h2>Party favors and big orders</h2>
-        <p>Name clickers for every party guest, keychains for a class, or gifts for a whole team. Need more than 10 of something? Tell us how many and when, and we’ll email you a price.</p>
-        <p>Want guests to build their own? Ask us about a make-your-own clicker table for your party or school event.</p>
-        <div class="hero-actions">
-          <a href="#contact" class="btn btn-dark" data-topic="party">Ask about party favors</a>
-          <a href="#contact" class="btn btn-white" data-topic="table">Ask about a clicker table</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== About us ===== -->
-  <section class="section about" id="about">
-    <div class="wrap about-inner">
-      <div class="about-video">
-        <iframe src="https://www.youtube-nocookie.com/embed/INStktYDvDI?rel=0" title="Meet the creator of Little Bot Creations" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-      </div>
-      <div>
-        <h2>About us</h2>
-        <p>Hey there! I’m the kid behind Little Bot Creations. We make fidgets, clickers, keychains and desk helpers on a 3D printer, one order at a time, in the color you pick.</p>
-        <p>Every order pays for my next spool of filament and lets me test prints I’ve never tried before. Thanks for supporting a young maker!</p>
-        <p class="social-row"><a class="btn btn-dark" href="https://www.facebook.com/LittleBotCreationz/" target="_blank" rel="noopener">Follow us on Facebook</a><a class="btn btn-dark" data-instagram target="_blank" rel="noopener" hidden>Follow us on Instagram</a></p>
-      </div>
-    </div>
-    <div class="wrap story" id="how-we-started">
-      <h2>How we started</h2>
-      <ol>
-        <li><h3>A Christmas surprise</h3><p>For Christmas I got something amazing: a Bambu Lab A1 mini 3D printer. I started with simple prints and watched them come to life, layer by layer.</p></li>
-        <li><h3>Learning every day</h3><p>I learned about design, colors and materials, and how to make each print better. Soon I was making my own designs.</p></li>
-        <li><h3>A bigger printer</h3><p>I made fidgets, keychains, backpack accessories and desk items. Selling them earned enough to upgrade to a Bambu Lab P1S.</p></li>
-        <li><h3>Ready for the town fair</h3><p>Now I get to sell my prints to kids and families at the town fair, and to you right here on our website.</p></li>
-      </ol>
-    </div>
-  </section>
-
-  <!-- ===== For grown-ups ===== -->
-  <section class="section grownups" id="grown-ups">
-    <div class="wrap grownups-inner">
-      <div>
-        <h2>For grown-ups</h2>
-        <p>You don’t pay on this site. Send an order with a name and email, and we’ll write back about payment. Then each piece is printed to order for pickup or delivery.</p>
-      </div>
-      <dl>
-        <dt>Material</dt><dd>PLA, a plastic made from cornstarch. Not edible.</dd>
-        <dt>Colors</dt><dd>22, and special ones add $1</dd>
-        <dt>Limits</dt><dd>10 of each print, 20 items an order</dd>
-        <dt>Ages</dt><dd>Not for children under 3. Some products have small parts and are choking hazards.</dd>
-        <dt>Care</dt><dd>Keep prints out of hot cars. PLA gets soft in high heat.</dd>
-
-      </dl>
-    </div>
-    <div class="wrap faq" id="questions">
-      <h3>Good questions</h3>
-      <details><summary>When will my order be ready?</summary><p><span id="readyFaq">Every print is made just for you, so it depends on how many orders are ahead of yours.</span> We’ll give you a date when we email you about payment. Need it by a certain day? Tell us in the notes.</p></details>
-      <details><summary>Do you deliver?</summary><p>Add your address when you send your order if you want it delivered, or leave it blank for pickup. We’ll confirm the details and any delivery cost by email.</p></details>
-      <details><summary>What if something arrives broken?</summary><p>Email us a photo and your order number, and we’ll work with you to fix it.</p></details>
-      <details><summary>Can I change my order?</summary><p>Email us your order number as soon as you can. It’s easiest to change before printing starts.</p></details>
-      <details><summary>Are these safe for little kids?</summary><p>Some products are choking hazards for kids under 3 because they have small parts. Look for the warning when you choose a print, and keep small parts away from little ones. Please throw away any print that cracks or breaks. PLA plastic is not food, so keep it out of mouths.</p></details>
-    </div>
-  </section>
-
-  <!-- ===== Contact us ===== -->
-  <section class="section contact" id="contact">
-    <div class="wrap contact-inner">
-      <div>
-        <h2>Contact us</h2>
-        <p>Ask about an order, a color, a party, or something you’d love to see printed.</p>
-        <p class="contact-label">Email</p>
-        <p><a class="contact-email" href="mailto:LittleBotCreates@gmail.com">LittleBotCreates@gmail.com</a></p>
-        <button type="button" class="btn btn-soft" id="copyEmail">Copy email address</button>
-        <p class="contact-label">Facebook</p>
-        <p><a href="https://www.facebook.com/LittleBotCreationz/" target="_blank" rel="noopener">Little Bot Creations</a></p>
-        <p class="contact-label" data-instagram-label hidden>Instagram</p>
-        <p data-instagram-label hidden><a data-instagram target="_blank" rel="noopener" hidden>@littlebotcreations</a></p>
-        <p class="kid-note">Under 13? Please ask a grown-up to write to us.</p>
-      </div>
-      <form class="contact-card" id="contactForm" novalidate>
-        <label class="field" for="cTopic">What’s it about?</label>
-        <select class="name-input" id="cTopic">
-          <option value="question">A question</option>
-          <option value="order">An order I already sent</option>
-          <option value="custom">Something I want printed</option>
-          <option value="party">Party favors or a big order</option>
-          <option value="table">A clicker table for an event</option>
-          <option value="review">A review of something I bought</option>
-        </select>
-        <div id="cOrderBox" hidden>
-          <label class="field" for="cOrder">Order number <span class="optional">optional</span></label>
-          <input class="name-input" id="cOrder" type="text" inputmode="numeric" autocomplete="off">
-        </div>
-        <div class="two" id="cPartyBox" hidden>
-          <div><label class="field" for="cQty">How many? <span class="optional">optional</span></label><input class="name-input" id="cQty" type="text" inputmode="numeric" autocomplete="off"></div>
-          <div><label class="field" for="cDate">Date you need it <span class="optional">optional</span></label><input class="name-input" id="cDate" type="date"></div>
-        </div>
-        <label class="field" for="cMsg">Your message</label>
-        <textarea class="note-input" id="cMsg" rows="5"></textarea>
-        <p class="form-error" id="cError" role="alert" hidden></p>
-        <button type="submit" class="btn btn-primary btn-block">Open in my email</button>
-        <p class="contact-help" id="cHelp" role="status">This opens your email app with your message filled in. Press send there.</p>
-      </form>
-    </div>
-    <div class="wrap">
-      <div class="site-sign">
-        <p><strong>Aarush Gupta</strong> takes care of the website and all the behind-the-scenes tech.</p>
-        <a class="btn btn-dark" href="https://aarush-s-websites.github.io/Aarush-sWebsites/" target="_blank" rel="noopener">Contact Aarush</a>
-      </div>
-    </div>
-  </section>
-
 </main>
-
-<footer class="site-footer">
-  <div class="wrap footer-inner">
-    <span>© <span id="year"></span> Little Bot Creations · v101</span>
-    <span class="footer-links">
-      <a href="#contact">Contact us</a>
-      <a href="https://forms.gle/sfZcHqLcecstn6UR6" target="_blank" rel="noopener">Custom requests</a>
-      <a href="https://www.facebook.com/LittleBotCreationz/" target="_blank" rel="noopener">Facebook</a>
-      <a data-instagram target="_blank" rel="noopener" hidden>Instagram</a>
-    </span>
-  </div>
-</footer>
-
-<!-- ===== Cart drawer ===== -->
-<div class="overlay" id="overlay"></div>
-<aside class="cart-drawer" id="cartDrawer" aria-hidden="true" aria-label="Shopping cart">
-  <div class="cart-header">
-    <h2>Your cart</h2>
-    <button id="closeCart" class="icon-btn" aria-label="Close cart">✕</button>
-  </div>
-  <div class="cart-items" id="cartItems"></div>
-  <p id="emptyCartMsg" class="empty-cart">Your cart is empty. Go add something fun!</p>
-  <div class="cart-footer" id="cartFooter" hidden>
-    <div class="cart-subtotal"><span>Subtotal</span><span id="cartSubtotal">$0.00</span></div>
-    <button id="checkoutBtn" class="btn btn-primary btn-block">Checkout</button>
-    <p class="cart-note">You can still change quantities and notes here.</p>
-  </div>
-</aside>
-
-<!-- ===== Product modal ===== -->
-<div class="modal" id="productModal" aria-hidden="true">
-  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalName">
-    <button class="modal-close" id="closeProductModal" aria-label="Close">✕</button>
-    <div class="modal-grid">
-      <div class="modal-media">
-        <div class="modal-preview" id="modalPreview">
-          <img id="modalImage" src="" alt="">
-        </div>
-        <div class="modal-thumbs" id="modalThumbs" hidden></div>
-      </div>
-      <div class="modal-details">
-        <span class="modal-category" id="modalCategory"></span>
-        <h3 id="modalName"></h3>
-        <p class="modal-price" id="modalPrice"></p>
-        <p class="modal-size" id="modalSize" hidden></p>
-
-        <div class="cap-preview" id="capPreview" role="img" aria-label="Preview of your clicker" hidden></div>
-
-        <div class="color-picker">
-          <p class="picker-label">Choose your color</p>
-          <div class="color-swatches" id="colorSwatches"></div>
-          <figure class="color-card" id="colorCard" hidden><img id="colorCardImg" alt="The same small print in each filament color"><figcaption>How our real filament colors look.</figcaption></figure>
-          <p class="selected-color">Selected: <span id="selectedColorName">White</span></p>
-        </div>
-
-        <div id="capBlock" hidden>
-          <div class="two">
-            <div><label class="picker-label" for="keycapSelect">Keycap color</label><select class="name-input" id="keycapSelect"></select></div>
-            <div><label class="picker-label" for="letterSelect">Letter color</label><select class="name-input" id="letterSelect"></select></div>
-          </div>
-        </div>
-
-        <div class="station-options" id="stationBlock" hidden></div>
-
-        <div class="personalize" id="personalizeBlock" hidden>
-          <p class="picker-label">Add your name</p>
-          <input type="text" id="nameInput" class="name-input" maxlength="10" placeholder="e.g. Aarush" autocomplete="off" aria-describedby="nameHint">
-          <p class="name-hint" id="nameHint"></p>
-
-          <div class="clicker-block" id="clickerBlock" hidden>
-            <p class="picker-label">How many clickers?</p>
-            <div class="qty-stepper">
-              <button id="clickerMinus" aria-label="Fewer clickers">−</button>
-              <span id="clickerValue">2</span>
-              <button id="clickerPlus" aria-label="More clickers">+</button>
-            </div>
-            <p class="clicker-note">2 clickers are $5. Each clicker you add is $2 more, up to 10.</p>
-          </div>
-        </div>
-
-        <div class="custom-char" id="customCharBlock" hidden></div>
-
-        <div class="note-picker">
-          <p class="picker-label">Notes for this item <span class="optional">optional</span></p>
-          <textarea id="itemNote" class="note-input" rows="2" placeholder="e.g. make the eyes black, or it's a birthday gift"></textarea>
-        </div>
-
-        <p class="safety" id="modalSafety" hidden><strong>WARNING: CHOKING HAZARD - Small parts.</strong> Not for children under 3 yrs.</p>
-
-        <div class="qty-picker">
-          <p class="picker-label">Quantity</p>
-          <div class="qty-stepper">
-            <button id="qtyMinus" aria-label="Decrease quantity">−</button>
-            <span id="qtyValue">1</span>
-            <button id="qtyPlus" aria-label="Increase quantity">+</button>
-          </div>
-        </div>
-
-        <p class="you-picked" id="youPicked" aria-live="polite" hidden></p>
-
-        <button id="addToCartBtn" class="btn btn-primary btn-block">Add to cart</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ===== Checkout modal ===== -->
-<div class="modal" id="checkoutModal" aria-hidden="true">
-  <div class="modal-card checkout-card" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
-    <button class="modal-close" id="closeCheckoutModal" aria-label="Close">✕</button>
-    <h3 id="checkoutTitle">Checkout</h3>
-    <div class="checkout-summary" id="checkoutSummary"></div>
-    <div class="checkout-total"><span>Total</span><span id="checkoutTotal">$0.00</span></div>
-    <!-- PayPal is turned off for now: the button container and the SDK script below are commented out. To bring it back, restore both. -->
-    <!-- <div id="paypal-button-container"></div> -->
-    <button id="sendOrderBtn" class="btn btn-primary btn-block">Send Order</button>
-    <p class="checkout-note">Send Order emails me your order and I'll follow up with you about payment.</p>
-  </div>
-</div>
-
-<!-- ===== Send Order modal ===== -->
-<div class="modal" id="orderModal" aria-hidden="true">
-  <div class="modal-card checkout-card" role="dialog" aria-modal="true" aria-labelledby="orderTitle">
-    <button class="modal-close" id="closeOrderModal" aria-label="Close">✕</button>
-    <h3 id="orderTitle">Send your order</h3>
-    <p>Tell me who to send it to. A copy of your order goes to your email.</p>
-    <form id="orderForm" novalidate>
-      <label class="field" for="ordName">Name <span class="req">required</span></label>
-      <input class="name-input" id="ordName" name="name" type="text" autocomplete="name" required>
-      <label class="field" for="ordEmail">Email <span class="req">required</span></label>
-      <input class="name-input" id="ordEmail" name="email" type="email" autocomplete="email" required>
-      <label class="field" for="ordAddress">Address <span class="optional">only if you want delivery</span></label>
-      <textarea class="note-input" id="ordAddress" name="address" rows="2" autocomplete="street-address"></textarea>
-      <label class="field" for="ordPhone">Phone <span class="optional">optional</span></label>
-      <div class="phone-row">
-        <select id="ordCountry" class="name-input phone-country" aria-label="Country code">
-          <option value="+1" selected>🇺🇸 +1</option>
-          <option value="+1">🇨🇦 +1</option>
-          <option value="+44">🇬🇧 +44</option>
-          <option value="+91">🇮🇳 +91</option>
-          <option value="+52">🇲🇽 +52</option>
-        </select>
-        <input class="name-input" id="ordPhone" name="phone" type="tel" autocomplete="tel-national" inputmode="numeric" pattern="[0-9]{10}" placeholder="10 digits" aria-describedby="ordPhoneHint">
-      </div>
-      <div id="ordPhoneHint" class="phone-hint">Numbers only, exactly 10 digits. Leave blank to skip.</div>
-      <p class="form-error" id="orderError" role="alert" hidden></p>
-      <button type="submit" class="btn btn-primary btn-block" id="orderSubmit">Send Order</button>
-    </form>
-  </div>
-</div>
-
-<!-- ===== Order sent (thank you) modal ===== -->
-<div class="modal" id="orderDoneModal" aria-hidden="true">
-  <div class="modal-card checkout-card" role="dialog" aria-modal="true" aria-labelledby="orderDoneTitle">
-    <button class="modal-close" id="closeOrderDoneX" aria-label="Close">✕</button>
-    <h3 id="orderDoneTitle">Thank you!</h3>
-    <p>Your order <strong id="orderDoneNo"></strong> has been sent. A copy is on its way to <strong id="orderDoneEmail"></strong>.</p>
-    <p>Don't see the confirmation email? Check your spam or junk folder and mark it "Not spam".</p>
-    <p>If you want to make changes, email <a href="mailto:LittleBotCreates@gmail.com">LittleBotCreates@gmail.com</a> and include your order number.</p>
-    <button class="btn btn-primary btn-block" id="closeOrderDone">Close</button>
-  </div>
-</div>
-
-<!-- ===== Success modal ===== -->
-<div class="modal" id="successModal" aria-hidden="true">
-  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="successTitle">
-    <button class="modal-close" id="closeSuccessModal" aria-label="Close">✕</button>
-    <h3 id="successTitle">Thank you!</h3>
-    <p id="successMessage">Your order went through. I'll get started on your print soon!</p>
-  </div>
-</div>
-
-<!-- PayPal SDK: replace client-id=test with your own live/sandbox Client ID from developer.paypal.com -->
-<!-- <script src="https://www.paypal.com/sdk/js?client-id=AX_K2SxPqMtdPkCUqqKrFW0aiKCTaGlM_iJQV1O76ANeTv2gujgDNhIG0_OUcbFfarC-jjHGnmL1EAuR&currency=USD&intent=capture&disable-funding=card,credit,paylater,venmo"></script> -->
-<script src="settings.js?v=1"></script>
-<script src="app-v100.js"></script>
+<script>
+const COLORS = { Yellow: "#FFE28A", Blue: "#CDE6F7", Pink: "#FFC3D3", Mint: "#D5F0DF" };
+const $ = id => document.getElementById(id), c = $("pic"), x = c.getContext("2d");
+let color = "Yellow";
+const font = size => `800 ${size}px "Bricolage Grotesque", system-ui, sans-serif`;
+function draw(){
+  x.fillStyle = COLORS[color]; x.fillRect(0, 0, 1200, 1200);
+  x.textAlign = "center"; x.textBaseline = "alphabetic";
+  x.fillStyle = "#0A6B3C"; x.font = font(860); x.fillText("?", 600, 790);
+  x.fillStyle = "#12291F"; let s = 92; x.font = font(s);
+  while (x.measureText($("words").value).width > 1080 && s > 30) x.font = font(--s);
+  x.fillText($("words").value, 600, 1030);
+}
+function buttons(){
+  $("colors").innerHTML = Object.entries(COLORS).map(([n, h]) => `<button type="button" data-c="${n}" aria-label="${n}" aria-pressed="${n === color}" style="background:${h}"></button>`).join("");
+}
+$("colors").addEventListener("click", e => { const b = e.target.closest("[data-c]"); if (!b) return; color = b.dataset.c; buttons(); draw(); document.querySelector(`[data-c="${color}"]`).focus(); });
+$("words").addEventListener("input", draw);
+$("go").addEventListener("click", () => {
+  let n = $("name").value.trim() || "placeholder.jpg";
+  if (!/\.(jpe?g|png)$/i.test(n)) n += ".jpg";
+  c.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = n; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }, /\.png$/i.test(n) ? "image/png" : "image/jpeg", 0.88);
+});
+buttons(); draw();
+if (document.fonts) document.fonts.load(font(92)).then(draw).catch(() => {});
+</script>
 </body>
 </html>
