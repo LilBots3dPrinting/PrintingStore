@@ -160,7 +160,7 @@ button{ cursor: pointer; }
 .best{ padding-bottom: 24px; }
 .best-head{ display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; margin-bottom: 22px; }
 .best-head a{ font-weight: 700; min-height: 44px; display: inline-flex; align-items: center; }
-.best-row{ grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+.best-row{ grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
 .best-row .product-card{ padding: 10px; }
 .best-row .card-body{ padding: 12px 4px 2px; }
 .best-row .card-body h3{ font-size: 1.1rem; }
