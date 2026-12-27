@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Little Bot Creations links</title>
+<meta name="description" content="Shop, follow or email Little Bot Creations.">
+<meta name="theme-color" content="#0A6B3C">
+<link rel="icon" href="favicon.ico">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=16">
+</head>
+<body class="links-page">
+<main>
+  <h1>Little Bot Creations</h1>
+  <p>Fun 3D prints, made to order in Bergen County, NJ.</p>
+  <a class="btn btn-primary" href="index.html">Shop all prints</a>
+  <a class="btn btn-white" href="https://www.facebook.com/LittleBotCreationz/">Facebook</a>
+  <a class="btn btn-white" data-instagram hidden>Instagram</a>
+  <a class="btn btn-white" href="index.html#contact">Contact us</a>
+</main>
+<script src="settings.js?v=1"></script>
+<script>
+if (/^https:\/\/(www\.)?instagram\.com\//.test(INSTAGRAM_URL)) document.querySelectorAll("[data-instagram]").forEach(el => { el.href = INSTAGRAM_URL; el.hidden = false; });
+</script>
+</body>
+</html>
